@@ -1,15 +1,14 @@
 # Lintara — Changelog
 
-## [0.1.0-alpha — Phase 1.5B] - 2026-12-21
-### Confirmed Physically (Phase 1.5A.2 on Watch Fit 4 Pro)
-- `FILE 32 KB / 4 KB` (`B-50`, `C-200`, `E-QUIET`): **8/8 `S9 OK9 F0 C9 V8`, `RESTART OK`**.
-- `FILE 64 KB / 4 KB` (`E-QUIET` `7803 ms` `PASS`, `B-50` `10472 ms` `RESTART OK`): **16/16 `S17 OK17 F0 C17 V16`**.
-- Random access `FILE 64 KB` offset `28672`, len `256`: `156 ms`, `RAND PASS`.
-- Stroke-based map & markers confirmed visible.
+## [0.1.0-alpha — Phase 1.5B.1] - 2026-12-21
+### Confirmed Physically (Huawei Watch Fit 4 Pro)
+- **Static Map Rendering**: Single Canvas, stroke roads, blue route, white chevron, left-turn arrow, north pointer — **PASS**.
+- **Storage**: `FILE 32 KB` / `64 KB` chunked, persistence, random access, **`BIN 32 KB` integrity & persistence** — **PASS**.
+- **Standalone GPS**: `GPS-A`, `GPS-B` (phone disconnected), `GPS-C` (fresh launch disconnected), `GPS-D` (screen-off continuity), `GPS-E` (stability) — **ALL USER CONFIRMED PASS** (observed: `FIX 13`, `ACC 0 m` anomaly noted, `INTERVAL 1.3 s`, `DISTANCE 22 m`, `SPEED 3.9 km/h`, `ELAPSED 22 s`, `ERROR None`).
 
 ### Added
-- Created `diagnostics/BinaryProbe.js` fixing `S9 OK1 F0 C1 V0` counter omission, separating `META` vs `DATA` vs `VER`, adding explicit LE `Int16` + unaligned offset `257` byte-level verification, random access matrix, and 5 negative corruption tests.
-- Created `diagnostics/GpsProbe.js` (single active subscription, strict validation, no undeclared `data.speed`, 1 Hz UI throttle, hidden coords on main view + `DETAIL` screen).
-- Switched `DiagnosticConfig.js` to `DIAG_MODE = 'NONE' | 'BINARY' | 'GPS'`.
-- Created `BINARY_INTEGRITY_AUDIT.md`, `BINARY_RANDOM_ACCESS.md`, `GPS_COMPATIBILITY.md`, `GPS_PHYSICAL_TEST.md`, `CONNECTIVITY_RESEARCH.md`, `TRANSFER_DECISION_MATRIX.md`, `PHASE_1_5B_REPORT.md`.
-- Built `Lintara_0.1.0_Phase1_5B_BinaryTest.hap` and `Lintara_0.1.0_Phase1_5B_GPSTest.hap`, then restored `DIAG_MODE = 'NONE'`.
+- Created `diagnostics/NetworkProbe.js` (`@system.fetch`, 3 verified public HTTPS endpoints, `15 s` watchdog, single in-flight request, raw error separation).
+- Built truly isolated `exports/Lintara_0.1.0_Phase1_5B1_ConnectivityTest.hap` (**`181,382` B**, down from `267,399` B — **`-86 KB`** by excluding storage/binary/GPS/map modules), `BUILD SUCCESSFUL` in `34.6 s`, `0` CSS/JS warnings.
+- Restored default `pages/index/` static navigation UI (`DIAG_MODE = 'NONE'`).
+- Created `NETWORK_API_AUDIT.md`, `NETWORK_PROBE.md`, `NETWORK_PHYSICAL_TEST.md`, `NETWORK_RESULTS.md`.
+- Updated `GPS_PHYSICAL_TEST.md`, `PROJECT_STATUS.md`, `IMPLEMENTATION_PLAN.md` (Phase 2 target: **Gedung Trapesium PLN, Jalan Trunojoyo, Jakarta Selatan**).

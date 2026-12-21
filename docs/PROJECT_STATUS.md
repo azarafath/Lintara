@@ -1,12 +1,15 @@
 # Lintara — Project Status
 
 - **Working Name**: **Lintara** (`0.1.0-alpha`) — *Find Your Way.*
-- **Current Phase**: **Phase 1.5B Complete (Build Verified — Physical BinaryTest & GPSTest Pending)**
-- **Active Branch**: `feature/platform-gps-transfer` (local only)
-- **Default Flag State**: `DIAG_MODE = 'NONE'` (normal static navigation UI)
-- **Physically Verified**:
-  - Static map + stroke markers (**visible** on Watch Fit 4 Pro).
-  - `FILE 32 KB` (`3927–6494 ms`, `RESTART OK`) & `FILE 64 KB` (`7803–10472 ms`, `RESTART OK`) via cooperative `setTimeout` trampoline!
-  - `FILE 64 KB` random access offset `28672 +256` (`156 ms`, `RAND PASS`).
-- **Pending Physical Tests**: `Lintara_0.1.0_Phase1_5B_BinaryTest.hap` & `Lintara_0.1.0_Phase1_5B_GPSTest.hap`.
-- **Stopped after Phase 1.5B** (Phase 2 not started).
+- **Current Phase**: **Phase 1.5B.1 Complete (Build Verified — Physical Connectivity Test Pending)**
+- **Active Branch**: `feature/network-connectivity-probe` (local only)
+- **Default Config State**: `DIAG_MODE = 'NONE'` (normal static navigation UI restored)
+
+## Physically Verified Pillars (Watch Fit 4 Pro)
+- **Static Map Rendering**: Single Canvas, stroke roads, blue route, white position chevron, left-turn arrow, red north pointer — **PASS**.
+- **Offline Storage**: `FILE 32 KB` / `64 KB` chunked, persistence, random access, **`BIN 32 KB` integrity & persistence** — **PASS**.
+- **Standalone GPS**: `GPS-A` (connected), **`GPS-B` (disconnected)**, **`GPS-C` (cold launch off)**, **`GPS-D` (screen-off)**, **`GPS-E` (stability)** — **ALL USER CONFIRMED PASS** (note: `ACC: 0 m` anomaly documented).
+
+## Pending Physical Test
+- `exports/Lintara_0.1.0_Phase1_5B1_ConnectivityTest.hap` (`NET-A`..`NET-E` on Watch Fit 4 Pro + Samsung Galaxy S25).
+- **Stopped after Phase 1.5B.1** (Phase 2 not started).

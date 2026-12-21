@@ -16,3 +16,4 @@
 2. **Probe Option A (`@system.fetch`) first** in a minimal isolated test on your Watch Fit 4 Pro + Samsung S25 — if global Bluetooth proxy works reliably, Web-only pairing code sync gives the best UX with zero Android app.
 3. **Adopt Option B (Wear Engine companion)** as the primary production GPX transfer path if Option A is blocked or unreliable on your S25 global firmware.
 4. **Keep Option C** only as an optional "Export to Huawei Workout" bonus feature.
+

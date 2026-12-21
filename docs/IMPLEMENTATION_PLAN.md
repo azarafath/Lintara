@@ -1,25 +1,14 @@
-# Lintara — Implementation Plan (`0.1.0-alpha`)
+# Lintara — Implementation Plan (Updated Phase 1.5B.1)
 
-> **Product**: **Lintara** (*Find Your Way.*) — previously working-named **Lintasan** (PRD v1.0 draft) and built on the **JakMaps** baseline.
-> **Target Device**: Huawei Watch Fit 4 Pro (`408 × 480 px`, portrait AMOLED, `liteWearable`, FA Mode JS/HML/CSS)
-> **PRD Source Note**: `Lintasan PRD v1.0` (11 pages, 20 Desember 2026) was provided by the user during Phase 0 review. `docs/PRD.pdf` is **not** stored on disk inside this project folder. Original PRD PDF is unmodified.
+> **Physically Verified**: Static stroke rendering, chunked 64 KB file & 32 KB binary storage, **AND** standalone/screen-off GPS (`GPS-A`..`GPS-E`) on **Huawei Watch Fit 4 Pro**!
 
-## Updated Development Roadmap
+## Proposed Phase 2 Plan (NOT STARTED)
+**First real-world map test location**: Public road network surrounding **Gedung Trapesium PLN, Jalan Trunojoyo, Jakarta Selatan, Indonesia**.
 
-| Phase | Scope | Status |
-|---|---|---|
-| Phase 0 | Existing project & SDK audit, baseline build, documentation | **Completed** |
-| Phase 0.5 | Product rebranding to **Lintara**, baseline preservation, legacy isolation | **Completed (Build Verified)** |
-| Phase 1 | Static navigation UI with synthetic street map (`demo_map.js` + `MapRenderer.js`) | **Completed (Build Verified — Physical Pending)** |
-| Phase 1.5 | Early platform feasibility experiments (file/storage persistence, route transfer, standalone GPS, screen-off GPS, `ohos.permission.LOCATION`) | Not Started |
-| Phase 2 | Lightweight vector rendering engine (projection, clipping, flat integer arrays, LOD) | Not Started |
-| Phase 3 | Rendering performance benchmarks (PRD Experiments A–E) | Not Started |
-| Phase 4 | Simulated navigation movement (deterministic test route + 5 km loop) | Not Started |
-| Phase 5 | Live GPS integration (`LocationAdapter`, 1 Hz gate, recovery) | Not Started |
-| Phase 6 | External Python OSM & GPX preprocessing pipeline (CRC32 manifest, 250 m tiles) | Not Started |
-| Phase 7 | Turn-by-turn navigation (`RouteMatcher`, `CueEngine`, off-route) | Not Started |
-| Phase 8 | Production offline storage & route transfer | Not Started |
-| Phase 9 | Battery & stability optimization (T01, T04, T05) | Not Started |
-| Phase 10 | Production release preparation (T06, bundle ID migration, OSM attribution) | Not Started |
-
-See [PHASE_1_REVIEW.md](./PHASE_1_REVIEW.md) for the Phase 1 build verification and proposed Phase 1.5 experiment plan.
+Planned deliverables for Phase 2:
+1. External Python preprocessing script: OpenStreetMap extract around Jalan Trunojoyo → simplify geometry → convert to local integer meters → quantized binary/compact tile package.
+2. `ProjectionEngine.js`: integer local meters ↔ screen px, north-up orientation, `15 m` recenter threshold.
+3. `TileCache.js`: `250 m` grid bounded tile cache with `50 ms` cooperative loading (using physically verified chunked `file.readArrayBuffer`).
+4. `MapRenderer.js`: dynamic viewport culling, `<= 60` visible street segments initially, pure stroke-based rendering, adaptive LOD degradation Levels 0–3.
+5. `LocationAdapter.js`: integrate working standalone `@system.geolocation` (treating `accuracy === 0` conservatively!).
+6. 100% offline operation.

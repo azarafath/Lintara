@@ -8,3 +8,4 @@
   - **Audit note**: Current `entry/src/main/config.json` has **no `reqPermissions`**. Prior JakMaps Lite builds reportedly obtained GPS fixes physically without it. Do NOT modify `config.json` blindly; test `GPS-A` first, and only add `module.reqPermissions` if `PERMISSION DENIED` occurs.
 - **Standalone GNSS caveat**: Receiving callbacks while paired to a phone does **NOT** prove the watch used its internal GNSS receiver independently. Tests `GPS-B` and `GPS-C` explicitly disconnect the phone.
 - **Screen-off behavior**: Undocumented for third-party `liteWearable` JS apps — must be verified by `GPS-D` without enabling `keepScreenOn`.
+

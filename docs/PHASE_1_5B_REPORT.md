@@ -11,3 +11,4 @@
 - **Phase 1.5B.2**: Built isolated `GpsProbe.js` (single active subscription, no undeclared `data.speed`, strict lat/lon/timestamp validation, 1 Hz UI throttle, `DETAIL` view hiding full coords by default, zero coordinate persistence/logging).
 - **Phase 1.5B.3**: Evidence-backed research completed across `@system.fetch` (Option A), Wear Engine (Option B), Huawei Health Route Import (Option C), and Bundled Python Package (Option D).
 - **No ConnectivityTest HAP produced** in this step — recommended testing `@system.fetch` in a dedicated tiny probe after `BinaryTest` and `GPSTest` physical runs complete.
+

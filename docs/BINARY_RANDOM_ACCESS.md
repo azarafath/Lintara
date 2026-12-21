@@ -14,3 +14,4 @@
 - Cooperative `50 ms` `setTimeout` scheduling, single request in flight, `5000 ms` watchdog.
 - Records separate **read duration (`r..ms`)** and **verify duration (`v..ms`)**.
 - **Physical verification status**: Pending Watch Fit 4 Pro test with `Lintara_0.1.0_Phase1_5B_BinaryTest.hap`.
+

@@ -22,3 +22,4 @@ In Phase 1.5A.2 `StorageProbe.js`, the `BIN 32 KB` read reported:
   - `actualLen === 32768`
 - Added **5 negative tests** using separate temp file `internal://app/lintara_bin_neg.bin`:
   `CORRUPT_BYTE`, `TRUNCATED`, `WRONG_EXP`, `WRONG_OFF`, `REP_CHUNK`. Every negative test **must** report `CAUGHT OK` (verification failure detected).
+
