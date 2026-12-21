@@ -31,7 +31,11 @@
     "js": [
       {
         "pages": [
-          "pages/index/index"
+          "pages/index/index",
+          "pages/routes/routes",
+          "pages/sync/sync",
+          "pages/nav/nav",
+          "pages/settings/settings"
         ],
         "name": ".MainAbility"
       }

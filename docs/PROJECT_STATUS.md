@@ -1,18 +1,20 @@
 # Lintara — Project Status
 
-- **Working Name**: **Lintara** (`0.1.0-alpha`) — *Find Your Way.*
-- **Current Phase**: **Phase 1.5B.3 UI Rendering & Installation Hotfix Complete (Awaiting Physical Test)**
-- **Active Branch**: `fix/transfer-ui-installation` (local only)
-- **Default Config State**: `DIAG_MODE = 'NONE'` (default static navigation UI restored)
+- **Working Name**: **Lintara** (`0.2.0-alpha` Functional MVP) — *Find Your Way.*
+- **Current Phase**: **v0.2.0-alpha Functional MVP Built & Audited (Awaiting Physical Watch Test)**
+- **Active Branch**: `feature/lintara-functional-mvp` (local only)
+- **Exported Integrated HAP**: `exports/Lintara_0.2.0_alpha_MVP.hap` (`259,207` B, `0` CSS/JS warnings, SHA-256 `1558e407...`)
 
-## Physically Verified Pillars (Watch Fit 4 Pro + Samsung Galaxy S25)
-- **Static Canvas Rendering**: PASS
-- **Storage**: `FILE 32/64 KB` chunked, persistence, random access, `BIN 32 KB` integrity & persistence — PASS
-- **Standalone GPS**: `GPS-A`..`GPS-E` — ALL PASS (`ACC: 0 m` anomaly noted)
-- **HTTPS Networking (`@system.fetch`)**: `TEST 1` (`200`, `577 B`, `376 ms`), `TEST 2` (`200`, `66 B`, `1166 ms`), `TEST 3` (`200`, `310 B`, `976 ms`), Wi-Fi & mobile data, Huawei Health background — **ALL PASS**
+## Independent Multi-Page Bundle Audit (`tools/audit_lite_page_size.py` — ALL OK)
+- `index/index.js` (Home): `9,768` B (`9.54 KiB`)
+- `routes/routes.js` (My Routes / Detail / Delete): `15,113` B (`14.76 KiB`)
+- `sync/sync.js` (Sync Route): `13,591` B (`13.27 KiB`)
+- `nav/nav.js` (OSM Vector Nav + GPS + Controls + Summary): `21,897` B (`21.38 KiB`)
+- `settings/settings.js` (Settings + About/OSM): `6,812` B (`6.65 KiB`)
 
-## Phase 1.5B.3 Hotfix Artifacts (Reproducible under `tools/diag-variants/`)
-- **Live Server**: `https://lintara.azf.my.id` (`docs/REMOTE_FIXTURE_VALIDATION.md`: **100% PASS** — `health=PASS`, `probes=6/6`, `manifests=30/30`, `chunks=661/661`, `neg=6/6`)
-- **P0 — `exports/Lintara_0.1.0_Phase1_5B3_TransferLite_UIFix.hap`**: `189,574` B | `index.js`: `20,730` B (`20.24 KiB`) | **All audits PASS** (`0` warnings) | Physical test pending
-- **P1 — `exports/Lintara_0.1.0_Phase1_5B3_HTTPProbe_Fix.hap`**: `164,999` B | `index.js`: `9,858` B (`9.63 KiB`) | **All audits PASS** (`0` warnings) | Physical test pending
-- **Next Step**: Install `TransferLite_UIFix.hap` first, confirm all 6 buttons & 8 info rows render visibly, run `1 KB / M` → `64 KB / XL` + `OFFLINE`, then test `HTTPProbe_Fix.hap`.
+## Assets, Map Compiler & Web Importer
+- **3×3 Logo Exploration Board**: `docs/branding/lintara_logo_board_3x3.jpg` (Concept 04 cropped to `icon.png` & `icon_small.png`, `104×104 px`).
+- **Real OSM Dataset**: Jalan Trunojoyo / PLN Pusat (`-6.23988, 106.80057`, `1,158` ways cached in `tools/map-compiler/cache/trunojoyo_osm_1000m.json`).
+- **Compiled `.ltra` v1**: `tools/map-compiler/out/trunojoyo-demo.ltra` (`5,354` B, `1,250 m`, `11` turns, `28` tiles `250×250 m`, `390` segments, payload CRC32 `7c8ec6f0` **MATCH**).
+- **Web GPX Importer**: `tools/web-importer/index.html` (standalone drag-and-drop GPX → `.ltra` v1 exporter).
+- **Compiler Unit Tests**: `tools/map-compiler/test_compiler.py` — **ALL PASS**.

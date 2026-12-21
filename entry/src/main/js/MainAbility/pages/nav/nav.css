@@ -1,0 +1,169 @@
+.root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+}
+
+.nav-canvas {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+}
+
+.turn-bar {
+  left: 36px;
+  top: 18px;
+  width: 280px;
+  height: 46px;
+  flex-direction: row;
+  align-items: center;
+}
+
+.turn-dir {
+  width: 112px;
+  height: 36px;
+  font-size: 20px;
+  color: #2196FF;
+}
+
+.turn-dist {
+  width: 140px;
+  height: 40px;
+  font-size: 32px;
+  color: #FFFFFF;
+}
+
+.north-lbl {
+  left: 344px;
+  top: 32px;
+  width: 28px;
+  height: 22px;
+  font-size: 16px;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.gps-chip {
+  left: 114px;
+  top: 66px;
+  width: 180px;
+  height: 24px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.bottom-bar {
+  left: 54px;
+  top: 406px;
+  width: 300px;
+  height: 58px;
+  background-color: #101722;
+  border-radius: 20px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.rem-txt {
+  width: 276px;
+  height: 28px;
+  font-size: 22px;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.ctrl-hint {
+  width: 276px;
+  height: 18px;
+  font-size: 13px;
+  color: #A6B1BF;
+  text-align: center;
+}
+
+.ov-root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ov-title {
+  width: 320px;
+  height: 38px;
+  font-size: 26px;
+  color: #FFFFFF;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.ov-sub {
+  width: 320px;
+  height: 26px;
+  font-size: 18px;
+  color: #A6B1BF;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.sum-status {
+  width: 320px;
+  height: 26px;
+  font-size: 18px;
+  color: #42E6A4;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.sum-card {
+  width: 330px;
+  height: 148px;
+  background-color: #101722;
+  border-radius: 16px;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 20px;
+  padding-right: 16px;
+  margin-bottom: 16px;
+}
+
+.sum-row {
+  width: 294px;
+  height: 28px;
+  font-size: 20px;
+  color: #FFFFFF;
+}
+
+.btn-pri {
+  width: 300px;
+  height: 52px;
+  border-radius: 26px;
+  background-color: #2196FF;
+  color: #FFFFFF;
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.btn-del {
+  width: 300px;
+  height: 52px;
+  border-radius: 26px;
+  background-color: #8E2430;
+  color: #FFFFFF;
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.btn-sec {
+  width: 300px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: #182333;
+  color: #FFFFFF;
+  font-size: 17px;
+  text-align: center;
+}
+

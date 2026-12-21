@@ -1,0 +1,48 @@
+<stack class="root">
+  <!-- LIVE NAVIGATION MAP -->
+  <canvas ref="navCanvas" class="nav-canvas" show="{{ view === 'MAP' }}" style="width: 408px; height: 480px;"></canvas>
+
+  <div class="turn-bar" show="{{ view === 'MAP' }}">
+    <text class="turn-dir">{{ turnDir }}</text>
+    <text class="turn-dist">{{ turnDist }}</text>
+  </div>
+
+  <text class="north-lbl" show="{{ view === 'MAP' }}">N</text>
+  <text class="gps-chip" show="{{ view === 'MAP' && gpsAlert }}" style="color: {{ gpsColor }};">{{ gpsText }}</text>
+
+  <div class="bottom-bar" show="{{ view === 'MAP' }}" onclick="onOpenControls">
+    <text class="rem-txt">{{ remText }}</text>
+    <text class="ctrl-hint">TAP MENU</text>
+  </div>
+
+  <!-- SESSION CONTROLS OVERLAY -->
+  <div class="ov-root" show="{{ view === 'CTRL' }}">
+    <text class="ov-title">{{ paused ? 'PAUSED' : 'SESSION' }}</text>
+    <text class="ov-sub">{{ remText }}</text>
+    <text class="btn-pri" onclick="onTogglePause">{{ paused ? 'RESUME' : 'PAUSE' }}</text>
+    <text class="btn-del" onclick="onAskFinish">FINISH</text>
+    <text class="btn-sec" onclick="onResumeMap">BACK TO MAP</text>
+  </div>
+
+  <!-- FINISH CONFIRM -->
+  <div class="ov-root" show="{{ view === 'CONFIRM' }}">
+    <text class="ov-title">FINISH RUN?</text>
+    <text class="ov-sub">{{ remText }}</text>
+    <text class="btn-del" onclick="onConfirmFinish">YES, FINISH</text>
+    <text class="btn-sec" onclick="onCancelFinish">CANCEL</text>
+  </div>
+
+  <!-- SESSION SUMMARY -->
+  <div class="ov-root" show="{{ view === 'SUMMARY' }}">
+    <text class="ov-title">SUMMARY</text>
+    <text class="sum-status">{{ sumStatus }}</text>
+    <div class="sum-card">
+      <text class="sum-row">TIME: {{ sumTime }}</text>
+      <text class="sum-row">DIST: {{ sumDist }}</text>
+      <text class="sum-row">PACE: {{ sumPace }}</text>
+      <text class="sum-row">DONE: {{ sumPct }}</text>
+    </div>
+    <text class="btn-pri" onclick="onDone">DONE</text>
+  </div>
+</stack>
+

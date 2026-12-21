@@ -4,162 +4,103 @@
   background-color: #000000;
 }
 
-.map-canvas {
-  width: 100%;
-  height: 100%;
-  background-color: #000000;
-}
-
-.turn-header {
-  height: 54px;
-  flex-direction: row;
-  align-items: flex-end;
-  justify-content: flex-start;
-}
-
-.turn-dist {
-  font-size: 44px;
-  color: #FFFFFF;
-}
-
-.turn-unit {
-  font-size: 26px;
-  color: #A8AFB8;
-  margin-left: 6px;
-  margin-bottom: 4px;
-}
-
-.north-label {
-  width: 24px;
-  height: 20px;
-  font-size: 16px;
-  color: #FFFFFF;
-  text-align: center;
-}
-
-.bottom-bar {
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-}
-
-.remaining-text {
-  font-size: 28px;
-  color: #FFFFFF;
-  text-align: center;
-}
-
-/* Development-Only Diagnostic Screens (AMOLED #000000) */
-.diag-root {
+.home-root {
   width: 100%;
   height: 100%;
   background-color: #000000;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 12px;
-  padding-bottom: 12px;
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
-.diag-title {
-  height: 26px;
-  font-size: 22px;
+.brand {
+  width: 340px;
+  height: 38px;
+  font-size: 32px;
   color: #FFFFFF;
   text-align: center;
-  margin-bottom: 4px;
 }
 
-.gps-status {
-  height: 30px;
-  font-size: 24px;
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.diag-panel {
-  height: 206px;
-  background-color: #11161E;
-  border-radius: 16px;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 12px;
-  padding-right: 10px;
-  margin-bottom: 10px;
-}
-
-.gps-panel {
-  height: 184px;
-  background-color: #11161E;
-  border-radius: 16px;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 12px;
-  padding-right: 10px;
-  margin-bottom: 10px;
-}
-
-.gps-big {
-  height: 32px;
-  font-size: 24px;
-  color: #FFFFFF;
-  margin-bottom: 4px;
-}
-
-.diag-row {
-  height: 25px;
-  font-size: 17px;
-  color: #FFFFFF;
-}
-
-.diag-row-sub {
+.tagline {
+  width: 340px;
   height: 24px;
   font-size: 16px;
-  color: #A0A7B0;
+  color: #2196FF;
+  text-align: center;
+  margin-bottom: 16px;
 }
 
-.diag-row-ok {
-  height: 25px;
-  font-size: 17px;
+.status-card {
+  width: 340px;
+  height: 100px;
+  background-color: #101722;
+  border-radius: 16px;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 16px;
+  padding-right: 16px;
+  margin-bottom: 16px;
+}
+
+.card-lbl {
+  width: 308px;
+  height: 20px;
+  font-size: 14px;
+  color: #A6B1BF;
+}
+
+.card-name {
+  width: 308px;
+  height: 30px;
+  font-size: 22px;
+  color: #FFFFFF;
+}
+
+.card-meta {
+  width: 308px;
+  height: 22px;
+  font-size: 16px;
   color: #42E6A4;
 }
 
-.diag-row-warn {
-  height: 25px;
-  font-size: 17px;
-  color: #FFB547;
+.btn-primary {
+  width: 340px;
+  height: 56px;
+  border-radius: 28px;
+  background-color: #2196FF;
+  color: #FFFFFF;
+  font-size: 20px;
+  text-align: center;
+  margin-bottom: 12px;
 }
 
-.diag-btn-row {
-  height: 46px;
+.btn-row {
+  width: 340px;
+  height: 52px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.diag-btn {
-  height: 44px;
-  border-radius: 22px;
-  background-color: #202733;
+.btn-sec {
+  width: 164px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: #182333;
   color: #FFFFFF;
   font-size: 17px;
   text-align: center;
 }
 
-.diag-btn-primary {
+.btn-ghost {
+  width: 340px;
   height: 44px;
   border-radius: 22px;
-  background-color: #2196FF;
-  color: #FFFFFF;
-  font-size: 17px;
-  text-align: center;
-}
-
-.diag-btn-exit {
-  height: 42px;
-  border-radius: 21px;
-  background-color: #164A78;
-  color: #FFFFFF;
-  font-size: 17px;
+  background-color: #101722;
+  color: #A6B1BF;
+  font-size: 16px;
   text-align: center;
 }

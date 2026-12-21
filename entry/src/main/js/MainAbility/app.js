@@ -1,8 +1,8 @@
 export default {
   onCreate: function () {
-    console.info('Lintara onCreate');
+    console.info('Lintara v0.2.0-alpha onCreate');
   },
   onDestroy: function () {
-    console.info('Lintara onDestroy');
+    console.info('Lintara v0.2.0-alpha onDestroy');
   }
 };

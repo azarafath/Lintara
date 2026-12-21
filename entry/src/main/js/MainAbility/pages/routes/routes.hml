@@ -1,0 +1,46 @@
+<stack class="root">
+  <div class="rt-root" show="{{ mode === 'LIST' }}">
+    <text class="title">MY ROUTES</text>
+
+    <div class="rt-card" onclick="onOpenDemo">
+      <text class="rt-name">{{ demoName }}</text>
+      <text class="rt-meta">{{ demoMeta }}</text>
+    </div>
+
+    <div class="rt-card" show="{{ hasSynced }}" onclick="onOpenSynced">
+      <text class="rt-name">{{ syncName }}</text>
+      <text class="rt-meta">{{ syncMeta }}</text>
+    </div>
+
+    <div class="empty-card" show="{{ !hasSynced }}">
+      <text class="empty-txt">No extra synced route yet.</text>
+      <text class="empty-sub">Use Sync to download routes.</text>
+    </div>
+
+    <text class="btn-back" onclick="onBackHome">BACK</text>
+  </div>
+
+  <div class="rt-root" show="{{ mode === 'DETAIL' }}">
+    <text class="title">{{ detName }}</text>
+    <text class="det-sub">{{ detMeta }}</text>
+
+    <canvas ref="prevCanvas" class="prev-canvas" style="width: 340px; height: 180px;"></canvas>
+
+    <text class="btn-primary" onclick="onStartSelected">START ROUTE</text>
+
+    <div class="btn-row">
+      <text class="btn-del" show="{{ detDeletable }}" onclick="onAskDelete">DELETE</text>
+      <text class="btn-sec" onclick="onBackList">BACK</text>
+    </div>
+  </div>
+
+  <div class="rt-root" show="{{ mode === 'CONFIRM' }}">
+    <text class="title">DELETE ROUTE?</text>
+    <text class="det-sub">{{ detName }}</text>
+    <div class="btn-row">
+      <text class="btn-del" onclick="onConfirmDelete">DELETE</text>
+      <text class="btn-sec" onclick="onCancelDelete">CANCEL</text>
+    </div>
+  </div>
+</stack>
+

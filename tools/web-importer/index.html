@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lintara — GPX Route Importer & .ltra Exporter</title>
+  <style>
+    :root { --bg:#000; --surf:#101722; --elev:#182333; --pri:#2196FF; --ok:#42E6A4; --warn:#FFB547; --txt:#fff; --mut:#A6B1BF; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:24px; }
+    .wrap { max-width:920px; margin:0 auto; }
+    header { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px; }
+    h1 { margin:0; font-size:24px; letter-spacing:.08em; }
+    .tag { color:var(--pri); font-size:14px; }
+    .grid { display:grid; grid-template-columns:1fr 340px; gap:18px; }
+    @media (max-width:780px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--surf); border-radius:14px; padding:16px; border:1px solid #1E2C42; }
+    canvas { width:100%; height:360px; background:#000; border-radius:10px; display:block; }
+    .drop { border:2px dashed #2A3B56; border-radius:10px; padding:18px; text-align:center; color:var(--mut); cursor:pointer; margin-bottom:12px; }
+    .drop:hover { border-color:var(--pri); color:var(--txt); }
+    button { width:100%; padding:11px 14px; border:0; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; margin-top:8px; }
+    .pri { background:var(--pri); color:#fff; }
+    .sec { background:var(--elev); color:#fff; }
+    .kv { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #1A2538; font-size:14px; }
+    .kv span { color:var(--mut); }
+    footer { margin-top:18px; font-size:12px; color:var(--mut); text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div><h1>LINTARA</h1><div class="tag">Find Your Way. — Web GPX Importer &amp; .ltra v1 Compiler</div></div>
+      <div class="tag" id="status">Ready</div>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <canvas id="map" width="540" height="360"></canvas>
+      </div>
+      <div class="card">
+        <div class="drop" id="drop">Drop a <strong>.gpx</strong> file here or click to select<input id="file" type="file" accept=".gpx" hidden /></div>
+        <div class="kv"><span>Route Name</span><strong id="rname">—</strong></div>
+        <div class="kv"><span>Points (orig / simp)</span><strong id="rpts">0 / 0</strong></div>
+        <div class="kv"><span>Total Distance</span><strong id="rdist">0 m</strong></div>
+        <div class="kv"><span>Turn Instructions</span><strong id="rturns">0</strong></div>
+        <div class="kv"><span>Package Size (.ltra)</span><strong id="rbytes">0 B</strong></div>
+        <div class="kv"><span>Payload CRC32</span><strong id="rcrc">—</strong></div>
+        <button class="pri" id="btnExport" disabled>Download .ltra Package</button>
+        <button class="sec" id="btnGpx" disabled>Export Simplified .gpx</button>
+        <button class="sec" id="btnDemo">Load Trunojoyo Sample Route</button>
+      </div>
+    </div>
+    <footer>Map data &copy; OpenStreetMap contributors (ODbL). Lintara v0.2.0-alpha offline package compiler.</footer>
+  </div>
+  <script>
+    const EARTH_R = 6371000;
+    const CRC_T = new Uint32Array(256).map((_, i) => {
+      let c = i; for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); return c >>> 0;
+    });
+    const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const rdp = (pts, eps) => {
+      if (pts.length <= 2) return pts;
+      const [ax, ay] = pts[0], [bx, by] = pts[pts.length - 1];
+      const dx = bx - ax, dy = by - ay, d0 = Math.hypot(dx, dy);
+      let mx = -1, idx = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const [px, py] = pts[i];
+        const d = d0 === 0 ? Math.hypot(px - ax, py - ay) : Math.abs(dy * px - dx * py + bx * ay - by * ax) / d0;
+        if (d > mx) { mx = d; idx = i; }
+      }
+      return mx > eps ? rdp(pts.slice(0, idx + 1), eps).slice(0, -1).concat(rdp(pts.slice(idx), eps)) : [pts[0], pts[pts.length - 1]];
+    };
+    function computeTurns(pts) {
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+      const turns = []; let last = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const v1x = pts[i][0]-pts[i-1][0], v1y = pts[i][1]-pts[i-1][1];
+        const v2x = pts[i+1][0]-pts[i][0], v2y = pts[i+1][1]-pts[i][1];
+        if (Math.hypot(v1x, v1y) < 12 || Math.hypot(v2x, v2y) < 12) continue;
+        let diff = (Math.atan2(v2y, v2x) - Math.atan2(v1y, v1x)) * 180 / Math.PI;
+        while (diff > 180) diff -= 360; while (diff < -180) diff += 360;
+        const ad = Math.abs(diff); if (ad < 28) continue;
+        const code = ad > 145 ? 5 : ad < 55 ? (diff > 0 ? 3 : 4) : (diff > 0 ? 1 : 2);
+        turns.push([i, code, Math.round(cum[i] - last)]); last = cum[i];
+      }
+      turns.push([pts.length - 1, 6, Math.round(cum[cum.length - 1] - last)]);
+      return { turns, cum, total: Math.round(cum[cum.length - 1]) };
+    }
+    let current = null;
+    function compileGeo(geoPts, name) {
+      const oLat = geoPts[0][0], oLon = geoPts[0][1], cosLat = Math.cos(oLat * Math.PI / 180);
+      const local = geoPts.map(([la, lo]) => [(lo - oLon) * Math.PI / 180 * EARTH_R * cosLat, (la - oLat) * Math.PI / 180 * EARTH_R]);
+      const simp = rdp(local, 6.0);
+      const { turns, cum, total } = computeTurns(simp);
+      const rOff = 48, tuOff = rOff + simp.length * 8, segOff = tuOff + turns.length * 6;
+      const buf = new ArrayBuffer(segOff);
+      const dv = new DataView(buf);
+      let p = rOff;
+      simp.forEach(([x, y], i) => { dv.setInt16(p, Math.round(x), true); dv.setInt16(p + 2, Math.round(y), true); dv.setUint32(p + 4, Math.round(cum[i]), true); p += 8; });
+      turns.forEach(([idx, code, d]) => { dv.setUint16(p, idx, true); dv.setUint8(p + 2, code); dv.setUint8(p + 3, 0); dv.setUint16(p + 4, Math.min(65535, d), true); p += 6; });
+      const crc = crc32(new Uint8Array(buf, 48));
+      [0x4C,0x54,0x52,0x41].forEach((b,i) => dv.setUint8(i, b));
+      dv.setUint8(4, 1); dv.setUint8(5, 2); dv.setUint8(6, 0); dv.setUint8(7, 0);
+      dv.setInt32(8, Math.round(oLat * 1e7), true); dv.setInt32(12, Math.round(oLon * 1e7), true);
+      dv.setUint32(16, total, true); dv.setUint16(20, 250, true); dv.setUint16(22, 0, true);
+      dv.setUint16(24, simp.length, true); dv.setUint16(26, turns.length, true);
+      dv.setUint32(28, 48, true); dv.setUint32(32, rOff, true); dv.setUint32(36, tuOff, true);
+      dv.setUint32(40, segOff, true); dv.setUint32(44, crc, true);
+      current = { buf, name, oLat, oLon, cosLat, simp, turns, total, crc };
+      document.getElementById('rname').textContent = name;
+      document.getElementById('rpts').textContent = `${geoPts.length} / ${simp.length}`;
+      document.getElementById('rdist').textContent = total >= 1000 ? `${(total/1000).toFixed(2)} km` : `${total} m`;
+      document.getElementById('rturns').textContent = turns.length;
+      document.getElementById('rbytes').textContent = `${buf.byteLength} B`;
+      document.getElementById('rcrc').textContent = crc.toString(16).padStart(8, '0');
+      document.getElementById('btnExport').disabled = false;
+      document.getElementById('btnGpx').disabled = false;
+      document.getElementById('status').textContent = 'Compiled OK';
+      draw(simp);
+    }
+    function draw(pts) {
+      const c = document.getElementById('map'), ctx = c.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const pad = 34, sc = Math.min((c.width-2*pad)/Math.max(1,maxX-minX), (c.height-2*pad)/Math.max(1,maxY-minY));
+      const sx = x => pad + (x - minX) * sc + ((c.width-2*pad)-(maxX-minX)*sc)/2;
+      const sy = y => c.height - pad - (y - minY) * sc - ((c.height-2*pad)-(maxY-minY)*sc)/2;
+      ctx.strokeStyle = '#159DFF'; ctx.lineWidth = 4; ctx.beginPath();
+      pts.forEach(([x,y], i) => i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)));
+      ctx.stroke();
+      ctx.fillStyle = '#42E6A4'; ctx.beginPath(); ctx.arc(sx(pts[0][0]), sy(pts[0][1]), 6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FF5252'; ctx.beginPath(); ctx.arc(sx(pts[pts.length-1][0]), sy(pts[pts.length-1][1]), 6, 0, 7); ctx.fill();
+    }
+    const drop = document.getElementById('drop'), fi = document.getElementById('file');
+    drop.onclick = () => fi.click();
+    const handleFile = f => {
+      const r = new FileReader();
+      r.onload = () => {
+        const doc = new DOMParser().parseFromString(r.result, 'text/xml');
+        const els = [...doc.querySelectorAll('trkpt, rtept')];
+        if (els.length < 2) { document.getElementById('status').textContent = 'Invalid GPX'; return; }
+        const pts = els.map(e => [parseFloat(e.getAttribute('lat')), parseFloat(e.getAttribute('lon'))]);
+        compileGeo(pts, f.name.replace(/\.gpx$/i, ''));
+      };
+      r.readAsText(f);
+    };
+    fi.onchange = e => e.target.files[0] && handleFile(e.target.files[0]);
+    drop.ondragover = e => { e.preventDefault(); };
+    drop.ondrop = e => { e.preventDefault(); e.dataTransfer.files[0] && handleFile(e.dataTransfer.files[0]); };
+    document.getElementById('btnDemo').onclick = () => compileGeo([
+      [-6.23988,106.80057],[-6.23960,106.80220],[-6.23790,106.80225],[-6.23785,106.80010],[-6.23890,106.79880],[-6.23992,106.79950]
+    ], 'trunojoyo-sample');
+    document.getElementById('btnExport').onclick = () => {
+      if (!current) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([current.buf], { type: 'application/octet-stream' }));
+      a.download = `${current.name}.ltra`; a.click();
+    };
+    document.getElementById('btnGpx').onclick = () => {
+      if (!current) return;
+      const body = current.simp.map(([x,y]) => {
+        const lat = current.oLat + (y / EARTH_R) * 180 / Math.PI;
+        const lon = current.oLon + (x / (EARTH_R * current.cosLat)) * 180 / Math.PI;
+        return `    <trkpt lat="${lat.toFixed(7)}" lon="${lon.toFixed(7)}" />`;
+      }).join('\n');
+      const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Lintara">\n  <trk><name>${current.name}</name><trkseg>\n${body}\n  </trkseg></trk>\n</gpx>\n`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
+      a.download = `${current.name}-simplified.gpx`; a.click();
+    };
+  </script>
+</body>
+</html>
+

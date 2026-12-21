@@ -1,0 +1,25 @@
+<stack class="root">
+  <div class="sync-root">
+    <text class="title">SYNC ROUTE</text>
+    <text class="status" style="color: {{ sc }};">{{ st }}</text>
+
+    <div class="card">
+      <text class="row">PACKAGE: {{ pkgLabel }}</text>
+      <text class="row">PROGRESS: {{ chk }}</text>
+      <text class="row">STORED: {{ wr }}</text>
+      <text class="row">TIME: {{ ms }}</text>
+      <text class="row-warn">INFO: {{ err }}</text>
+    </div>
+
+    <div class="btn-row">
+      <text class="btn-sec" onclick="onNextPkg">PICK DEMO</text>
+      <text class="btn-pri" onclick="onDownload">DOWNLOAD</text>
+    </div>
+
+    <div class="btn-row">
+      <text class="btn-del" onclick="onCancel">CANCEL</text>
+      <text class="btn-sec" onclick="onBack">BACK</text>
+    </div>
+  </div>
+</stack>
+

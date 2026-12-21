@@ -1,81 +1,21 @@
 <stack class="root">
-  <!-- NORMAL LINTARA STATIC NAVIGATION UI (DIAG_MODE === 'NONE') -->
-  <canvas ref="mapCanvas" class="map-canvas" show="{{ showNormalNav }}" style="width: {{ canvasW }}px; height: {{ canvasH }}px;"></canvas>
+  <div class="home-root">
+    <text class="brand">LINTARA</text>
+    <text class="tagline">Find Your Way.</text>
 
-  <div class="turn-header" show="{{ showNormalNav }}" style="left: {{ turnLeft }}px; top: {{ turnTop }}px; width: {{ turnWidth }}px;">
-    <text class="turn-dist">220</text>
-    <text class="turn-unit">m</text>
-  </div>
-
-  <text class="north-label" show="{{ showNormalNav }}" style="left: {{ northLeft }}px; top: {{ northTop }}px;">N</text>
-
-  <div class="bottom-bar" show="{{ showNormalNav }}" style="left: {{ bottomLeft }}px; top: {{ bottomTop }}px; width: {{ bottomWidth }}px;">
-    <text class="remaining-text">Sisa 1,1 km</text>
-  </div>
-
-  <!-- PHASE 1.5B.1: BINARY INTEGRITY & RANDOM ACCESS DIAGNOSTIC (DIAG_MODE === 'BINARY') -->
-  <div class="diag-root" show="{{ showBinaryDiag }}">
-    <text class="diag-title">LINTARA BIN TEST</text>
-    <div class="diag-panel" style="width: {{ diagPanelW }}px;">
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">OP: {{ binOp }}  |  {{ binElapsed }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">{{ binMeta }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">{{ binData }}</text>
-      <text class="diag-row-ok" style="width: {{ diagPanelInnerW }}px;">{{ binVer }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">{{ binDetail }}</text>
-      <text class="diag-row-sub" style="width: {{ diagPanelInnerW }}px;">RAND: {{ binRandLabel }}</text>
-      <text class="diag-row-warn" style="width: {{ diagPanelInnerW }}px;">RES: {{ binResult }}  E: {{ binErr }}</text>
+    <div class="status-card">
+      <text class="card-lbl">ACTIVE ROUTE</text>
+      <text class="card-name">{{ routeName }}</text>
+      <text class="card-meta">{{ routeMeta }}</text>
     </div>
 
-    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
-      <text class="diag-btn-primary" style="width: {{ diagBtnW }}px;" onclick="onBinWrite">Wr 32K</text>
-      <text class="diag-btn-primary" style="width: {{ diagBtnW }}px;" onclick="onBinRead">Rd 32K</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onBinRand">Rand</text>
-    </div>
-    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onBinNextOff">Off</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onBinNextLen">Len</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onBinNeg">Neg</text>
-    </div>
-    <text class="diag-btn-exit" style="width: {{ diagPanelW }}px;" onclick="onDiagExit">Exit to Map</text>
-  </div>
+    <text class="btn-primary" onclick="onStartNav">START NAVIGATION</text>
 
-  <!-- PHASE 1.5B.2: STANDALONE GPS DIAGNOSTIC (DIAG_MODE === 'GPS') -->
-  <div class="diag-root" show="{{ showGpsMain }}">
-    <text class="diag-title">LINTARA GPS</text>
-    <text class="gps-status" style="color: {{ gpsStatusColor }}; width: {{ diagPanelW }}px;">{{ gpsStatus }}</text>
-
-    <div class="gps-panel" style="width: {{ diagPanelW }}px;">
-      <text class="gps-big" style="width: {{ diagPanelInnerW }}px;">FIX: {{ gpsFixes }}   ACC: {{ gpsAcc }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">LAST FIX: {{ gpsLastFix }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">INTERVAL: {{ gpsInterval }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">DIST: {{ gpsDist }}  |  {{ gpsSpeed }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">ELAPSED: {{ gpsElapsed }}</text>
-      <text class="diag-row-warn" style="width: {{ diagPanelInnerW }}px;">ERROR: {{ gpsError }}</text>
+    <div class="btn-row">
+      <text class="btn-sec" onclick="onOpenRoutes">MY ROUTES</text>
+      <text class="btn-sec" onclick="onOpenSync">SYNC</text>
     </div>
 
-    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
-      <text class="diag-btn-primary" style="width: {{ diagBtnW }}px;" onclick="onGpsStart">START</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onGpsStop">STOP</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onGpsReset">RESET</text>
-    </div>
-    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
-      <text class="diag-btn" style="width: {{ diagBtnHalfW }}px;" onclick="onGpsToggleDetail">DETAIL</text>
-      <text class="diag-btn-exit" style="width: {{ diagBtnHalfW }}px;" onclick="onDiagExit">EXIT</text>
-    </div>
-  </div>
-
-  <!-- GPS DETAIL VIEW -->
-  <div class="diag-root" show="{{ showGpsDetail }}">
-    <text class="diag-title">GPS DETAIL</text>
-    <div class="diag-panel" style="width: {{ diagPanelW }}px;">
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">LAT: {{ gpsLat }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">LON: {{ gpsLon }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">RAW TS: {{ gpsRawTs }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">RX TS: {{ gpsRxTs }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">OK/BAD: {{ gpsFixes }} / {{ gpsInvalid }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">ACC: {{ gpsMinAcc }} .. {{ gpsMaxAcc }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">GAP MAX: {{ gpsMaxGap }}</text>
-    </div>
-    <text class="diag-btn-primary" style="width: {{ diagPanelW }}px;" onclick="onGpsToggleDetail">BACK</text>
+    <text class="btn-ghost" onclick="onOpenSettings">SETTINGS</text>
   </div>
 </stack>

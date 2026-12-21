@@ -1,5 +1,14 @@
 # Lintara — Changelog
 
+## [0.2.0-alpha — Functional MVP] - 2026-12-21
+### Added
+- **Multi-page integrated Watch App** (`config.json` 5 independent FA Model pages, `<stack class="root">` + explicit heights, `0` CSS/JS warnings):
+  - `pages/index` (Home), `pages/routes` (My Routes / Route Detail preview / Delete Confirm), `pages/sync` (Cloud Sync via `https://lintara.azf.my.id`), `pages/nav` (Live OSM Vector Navigation, GPS tracking, turn cues, off-route alert, Pause/Resume/Finish/Summary, optional vibration), `pages/settings` (Map Detail Low/Standard, Vibration On/Off, Metric, About & OSM Attribution).
+- **Branding**: 3×3 Lintara Logo Exploration Board (`docs/branding/lintara_logo_board_3x3.jpg`); Concept 04 applied to `icon.png` / `icon_small.png` (`104×104 px`).
+- **Real OSM Dataset & `.ltra` v1 Compiler**: `tools/map-compiler/` (`fetch_osm.py`, `ltra_compiler.py`, `inspect_ltra.py`, `test_compiler.py`), `docs/LTRA_FORMAT.md`, real Trunojoyo PLN dataset (`trunojoyo-demo.ltra` = `5,354` B, `1,250 m`, `11` turns, `28` tiles, `390` segments, `trunojoyo_data.js` = `2,105` B).
+- **Web GPX Importer**: `tools/web-importer/index.html` (drag-and-drop GPX → `.ltra` v1 & simplified GPX).
+- Exported `exports/Lintara_0.2.0_alpha_MVP.hap` (`259,207` B, largest page `21.38 KiB`, SHA-256 `1558e407...`).
+
 ## [0.1.0-alpha — Phase 1.5B.3 UI Rendering & Installation Hotfix] - 2026-12-21
 ### Fixed
 - Root-caused `TransferLite` UI collapse on Watch Fit 4 Pro: missing explicit `height` on `.m` info panel, `.br` button rows, `.l` text rows, `.t`/`.s`, and bare `<div>` root (ACE Lite does not auto-size containers vertically).

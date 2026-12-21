@@ -1,0 +1,30 @@
+<stack class="root">
+  <div class="set-root">
+    <text class="title">SETTINGS</text>
+
+    <div class="row-card" onclick="onToggleDetail">
+      <text class="k">MAP DETAIL</text>
+      <text class="v">{{ detailLabel }}</text>
+    </div>
+
+    <div class="row-card" onclick="onToggleVibe">
+      <text class="k">VIBRATION</text>
+      <text class="v">{{ vibeLabel }}</text>
+    </div>
+
+    <div class="row-card">
+      <text class="k">UNITS</text>
+      <text class="v">METRIC (km/m)</text>
+    </div>
+
+    <div class="about-card">
+      <text class="ak">Lintara v0.2.0-alpha</text>
+      <text class="av">Find Your Way.</text>
+      <text class="av">Map: OpenStreetMap (ODbL)</text>
+      <text class="av">By Ahmad Zakaria Fathoni</text>
+    </div>
+
+    <text class="btn-back" onclick="onBack">BACK</text>
+  </div>
+</stack>
+
