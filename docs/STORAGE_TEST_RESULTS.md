@@ -1,26 +1,24 @@
 # Lintara — Physical Storage Test Results (`0.1.0-alpha`)
 
 > **Physical Device**: Huawei Watch Fit 4 Pro
-> Both HAPs share `bundleName: id.my.azf.jakmaps` (installing one replaces the other).
 
-## Phase 1.5A.1 — Confirmed Physical Stall Pattern (4/4 Stopped at 7!)
+## Confirmed Physical Results (Phase 1.5A.2 Cooperative State Machine)
 
-| Test | Operation | Target | Chunk Size | Last Displayed Progress | Duration | Error | Notes |
+| Target / Chunk | Mode | Duration | Actual Size | Chunks | Counters | Result | Status |
 |---|---|---|---|---|---|---|---|
-| TEST 1 | `FILE WRITE` | `32 KB` | `4096 B` | **`7/8`** | `> 60 s` | None | 0-indexed counter emitted before call: 7 writes (`0..6`) succeeded, stalled on 8th |
-| TEST 2 | `FILE READ` | `32 KB` | `4096 B` | **`7/8`** | Stalled | None | 1-indexed counter emitted before call: `file.get` + 6 reads (`0..5`) succeeded, stalled on 7th read |
-| TEST 3 | `FILE READ` | `32 KB` | `2048 B` | **`7/16`** | Stalled | None | Same stall at displayed `7` despite smaller chunk size |
-| TEST 4 | `FILE READ` | `32 KB` | `1024 B` | **`7/32`** | Stalled | None | Same stall at displayed `7` despite `1024 B` chunk size |
+| `FILE 32 KB / 4 KB` | `B-50` | `4990 ms` | `32768 B` | `8/8` | `S9 OK9 F0 C9 V8` | `RESTART OK` | **Physical Pass** |
+| `FILE 32 KB / 4 KB` | `C-200` | `6494 ms` | `32768 B` | `8/8` | `S9 OK9 F0 C9 V8` | `RESTART OK` | **Physical Pass** |
+| `FILE 32 KB / 4 KB` | `E-QUIET` | `3927 ms` | `32768 B` | `8/8` | `S9 OK9 F0 C9 V8` | `RESTART OK` | **Physical Pass** |
+| `FILE 64 KB / 4 KB` | `E-QUIET` | `7803 ms` | `65536 B` | `16/16` | `S17 OK17 F0 C17 V16` | `PASS` | **Physical Pass** |
+| `FILE 64 KB / 4 KB` | `B-50` | `10472 ms` | `65536 B` | `16/16` | `S17 OK17 F0 C17 V16` | `RESTART OK` | **Physical Pass** |
+| `FILE 64 KB` RAND `28672 +256` | `RAND` | `156 ms` | `65536 B` | `1/1` | — | `RAND PASS` | **Physical Pass** |
+| `BIN 32 KB / 4 KB` (old) | `E-QUIET` | `1771 ms` | `32768 B` | `8/8` | `S9 OK1 F0 C1 V0` | `PASS` | **Counters Bug Fixed in 1.5B.1** |
+| `BIN 32 KB / 4 KB` (old) | `B-50` | `2359 ms` | `32768 B` | `8/8` | `S9 OK1 F0 C1 V0` | `RESTART OK` | **Counters Bug Fixed in 1.5B.1** |
 
-**Key Evidence**: All four experiments stop at displayed chunk `7`, regardless of chunk size (`4096 / 2048 / 1024 B`) or byte count (`28 KB / 14 KB / 7 KB`). This rules out a byte-count limit and strongly points to a **native callback recursion / async invocation depth / callback lifecycle issue** inside `@system.file`.
-
-## Phase 1.5A.2 — A/B/C/D/E Diagnostic Matrix (Pending Physical Test on `StorageDebug.hap`)
-
-| Experiment | Mode | Description | `S` / `OK` / `F` / `C` / `V` | Result | Notes |
-|---|---|---|---|---|---|
-| A | `A-DIR` | Direct callback chaining (no `setTimeout`) | Pending | Pending | Control reproducing Phase 1.5A.1 |
-| B | `B-50` | Cooperative `setTimeout(..., 50)` | Pending | Pending | Tests breaking recursion stack |
-| C | `C-200` | Cooperative `setTimeout(..., 200)` | Pending | Pending | Tests slower pacing |
-| D | `D-MAN` | Manual single-step (`Step` button, 1 chunk/tap) | Pending | Pending | Tests eliminating async chaining entirely |
-| E | `E-QUIET` | `setTimeout(..., 50)`, **no UI updates until end/timeout** | Pending | Pending | Tests reactive UI update interference |
-| RAND | `RAND` | Read-only offsets `0, 4096, 8192, 16384, 24576, 28672` | Pending | Pending | Uses existing file without overwriting |
+## Phase 1.5B.1 — Corrected Binary & Negative Tests (Pending Physical Test)
+| Test | File | Offset / Len | Expected | Physical Status |
+|---|---|---|---|---|
+| `BIN-WR 32K` | `lintara_bin_test.bin` | `0..32768` | `META S1 OK1 F0 C1`, `DATA S8 OK8 F0 C8`, `VER 8/8 (32768B)` | Pending |
+| `BIN-RD 32K` | `lintara_bin_test.bin` | `0..32768` | `PASS` / `RESTART OK` with `DATA S8 OK8 F0 C8`, `VER 8/8` | Pending |
+| `BIN-RAND` | `lintara_bin_test.bin` | `[0,256,257,4096,8192,12288,16384,24576,28672,32512]` × `[256..4096]` | `RAND PASS` (incl. unaligned `257`) | Pending |
+| `NEG` (5 cases) | `lintara_bin_neg.bin` | `CORRUPT_BYTE`, `TRUNCATED`, `WRONG_EXP`, `WRONG_OFF`, `REP_CHUNK` | All 5 report `CAUGHT OK` | Pending |

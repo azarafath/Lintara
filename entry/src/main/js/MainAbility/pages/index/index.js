@@ -11,8 +11,9 @@ import {
   DEMO_TURN_ICON
 } from '../../data/demo_map.js';
 import { renderStaticMap } from '../../core/MapRenderer.js';
-import { ENABLE_STORAGE_DIAGNOSTICS } from '../../diagnostics/DiagnosticConfig.js';
-import { createStorageProbe } from '../../diagnostics/StorageProbe.js';
+import { DIAG_MODE } from '../../diagnostics/DiagnosticConfig.js';
+import { createBinaryProbe } from '../../diagnostics/BinaryProbe.js';
+import { createGpsProbe } from '../../diagnostics/GpsProbe.js';
 
 var STATIC_MAP_DATA = {
   refWidth: DEMO_REF_WIDTH,
@@ -39,27 +40,46 @@ export default {
     bottomTop: 416,
     bottomWidth: 320,
 
-    // Gated by ENABLE_STORAGE_DIAGNOSTICS (false in baseline/production)
+    // Screen selector gated by DIAG_MODE ('NONE' | 'BINARY' | 'GPS')
     showNormalNav: true,
-    showDiagnostics: false,
+    showBinaryDiag: false,
+    showGpsMain: false,
+    showGpsDetail: false,
     diagPanelW: 356,
     diagPanelInnerW: 334,
     diagBtnW: 110,
-    diagApi: 'FILE',
-    diagTarget: '32 KB',
-    diagChunkSize: '4 KB',
-    diagExp: 'B-50',
-    diagOp: '-',
-    diagStage: '-',
-    diagCb: '-',
-    diagChunk: '-',
-    diagOffset: '-',
-    diagTotal: '-',
-    diagActual: '-',
-    diagCounters: 'S0 OK0 F0 C0 V0',
-    diagResult: '-',
-    diagError: '-',
-    diagElapsed: '0ms'
+    diagBtnHalfW: 170,
+
+    // Binary diagnostic fields
+    binOp: '-',
+    binElapsed: '0ms',
+    binMeta: 'META S0 OK0 F0 C0',
+    binData: 'DATA S0 OK0 F0 C0',
+    binVer: 'VER 0 (0B)',
+    binDetail: '-',
+    binRandLabel: 'o=0 l=256',
+    binResult: '-',
+    binErr: '-',
+
+    // GPS diagnostic fields
+    gpsStatus: 'WAITING GPS',
+    gpsStatusColor: '#FFB547',
+    gpsFixes: '0',
+    gpsInvalid: '0',
+    gpsAcc: '--',
+    gpsMinAcc: '--',
+    gpsMaxAcc: '--',
+    gpsLastFix: '--',
+    gpsInterval: '--',
+    gpsMaxGap: '--',
+    gpsDist: '--',
+    gpsSpeed: '0.0 km/h',
+    gpsElapsed: '0 s',
+    gpsError: '-',
+    gpsLat: '--',
+    gpsLon: '--',
+    gpsRawTs: '--',
+    gpsRxTs: '--'
   },
 
   hasRenderedInitial: false,
@@ -70,18 +90,26 @@ export default {
   lastSegmentCount: 0,
   lastRoutePointCount: 0,
   lastError: '',
-  storageProbe: null,
+  binProbe: null,
+  gpsProbe: null,
 
   onInit: function () {
     var self = this;
-    if (ENABLE_STORAGE_DIAGNOSTICS) {
-      this.storageProbe = createStorageProbe(function (patch) {
-        self.applyTelemetry(patch);
+    if (DIAG_MODE === 'BINARY') {
+      this.binProbe = createBinaryProbe(function (patch) {
+        self.applyBinTelemetry(patch);
       });
       this.showNormalNav = false;
-      this.showDiagnostics = true;
-      this.syncDiagLabels();
+      this.showBinaryDiag = true;
+      this.binRandLabel = this.binProbe.getRandLabel();
+    } else if (DIAG_MODE === 'GPS') {
+      this.gpsProbe = createGpsProbe(function (snap) {
+        self.applyGpsSnapshot(snap);
+      });
+      this.showNormalNav = false;
+      this.showGpsMain = true;
     }
+
     try {
       device.getInfo({
         success: function (info) {
@@ -121,9 +149,13 @@ export default {
 
   onDestroy: function () {
     this.canvasReady = false;
-    if (this.storageProbe) {
-      this.storageProbe.destroy();
-      this.storageProbe = null;
+    if (this.binProbe) {
+      this.binProbe.destroy();
+      this.binProbe = null;
+    }
+    if (this.gpsProbe) {
+      this.gpsProbe.destroy();
+      this.gpsProbe = null;
     }
   },
 
@@ -146,6 +178,7 @@ export default {
     this.diagPanelW = Math.max(260, w - 52);
     this.diagPanelInnerW = this.diagPanelW - 22;
     this.diagBtnW = Math.floor((this.diagPanelW - 16) / 3);
+    this.diagBtnHalfW = Math.floor((this.diagPanelW - 10) / 2);
   },
 
   tryInitialRender: function () {
@@ -183,76 +216,79 @@ export default {
     }
   },
 
-  applyTelemetry: function (patch) {
-    if (patch.op !== undefined) { this.diagOp = patch.op; }
-    if (patch.stage !== undefined) { this.diagStage = patch.stage; }
-    if (patch.cb !== undefined) { this.diagCb = patch.cb; }
-    if (patch.chunk !== undefined) { this.diagChunk = patch.chunk; }
-    if (patch.offset !== undefined) { this.diagOffset = patch.offset; }
-    if (patch.total !== undefined) { this.diagTotal = patch.total; }
-    if (patch.actual !== undefined) { this.diagActual = patch.actual; }
-    if (patch.counters !== undefined) { this.diagCounters = patch.counters; }
-    if (patch.result !== undefined) { this.diagResult = patch.result; }
-    if (patch.err !== undefined) { this.diagError = patch.err; }
-    if (patch.elapsed !== undefined) { this.diagElapsed = patch.elapsed; }
+  // --- Binary diagnostic handlers ---
+  applyBinTelemetry: function (patch) {
+    if (patch.op !== undefined) { this.binOp = patch.op; }
+    if (patch.elapsed !== undefined) { this.binElapsed = patch.elapsed; }
+    if (patch.metaLine !== undefined) { this.binMeta = patch.metaLine; }
+    if (patch.dataLine !== undefined) { this.binData = patch.dataLine; }
+    if (patch.verLine !== undefined) { this.binVer = patch.verLine; }
+    if (patch.detail !== undefined) { this.binDetail = patch.detail; }
+    if (patch.result !== undefined) { this.binResult = patch.result; }
+    if (patch.err !== undefined) { this.binErr = patch.err; }
   },
+  onBinWrite: function () { if (this.binProbe) { this.binProbe.write32K(); } },
+  onBinRead: function () { if (this.binProbe) { this.binProbe.read32K(); } },
+  onBinRand: function () { if (this.binProbe) { this.binProbe.randomRead(); } },
+  onBinNextOff: function () {
+    if (!this.binProbe) { return; }
+    this.binProbe.nextRandOff();
+    this.binRandLabel = this.binProbe.getRandLabel();
+  },
+  onBinNextLen: function () {
+    if (!this.binProbe) { return; }
+    this.binProbe.nextRandLen();
+    this.binRandLabel = this.binProbe.getRandLabel();
+  },
+  onBinNeg: function () { if (this.binProbe) { this.binProbe.runNegative(); } },
 
-  syncDiagLabels: function () {
-    if (!this.storageProbe) {
-      return;
+  // --- GPS diagnostic handlers ---
+  applyGpsSnapshot: function (s) {
+    this.gpsStatus = s.status;
+    this.gpsStatusColor = s.statusColor;
+    this.gpsFixes = s.fixes;
+    this.gpsInvalid = s.invalidFixes;
+    this.gpsAcc = s.acc;
+    this.gpsMinAcc = s.minAcc;
+    this.gpsMaxAcc = s.maxAcc;
+    this.gpsLastFix = s.lastFix;
+    this.gpsInterval = s.interval;
+    this.gpsMaxGap = s.maxGap;
+    this.gpsDist = s.distance;
+    this.gpsSpeed = s.speed;
+    this.gpsElapsed = s.elapsed;
+    this.gpsError = s.error;
+    this.gpsLat = s.lat;
+    this.gpsLon = s.lon;
+    this.gpsRawTs = s.rawTs;
+    this.gpsRxTs = s.rxTs;
+  },
+  onGpsStart: function () { if (this.gpsProbe) { this.gpsProbe.start(); } },
+  onGpsStop: function () { if (this.gpsProbe) { this.gpsProbe.stop(); } },
+  onGpsReset: function () { if (this.gpsProbe) { this.gpsProbe.reset(); } },
+  onGpsToggleDetail: function () {
+    if (this.showGpsDetail) {
+      this.showGpsDetail = false;
+      this.showGpsMain = true;
+    } else {
+      this.showGpsMain = false;
+      this.showGpsDetail = true;
+      if (this.gpsProbe) { this.gpsProbe.refresh(); }
     }
-    this.diagApi = this.storageProbe.getModeName();
-    this.diagTarget = this.storageProbe.getTargetLabel();
-    this.diagChunkSize = this.storageProbe.getChunkLabel();
-    this.diagExp = this.storageProbe.getExpName();
-  },
-
-  onDiagWrite: function () {
-    if (this.storageProbe) { this.storageProbe.write(); }
-  },
-
-  onDiagRead: function () {
-    if (this.storageProbe) { this.storageProbe.read(); }
-  },
-
-  onDiagStep: function () {
-    if (this.storageProbe) { this.storageProbe.stepRead(); }
-  },
-
-  onDiagRand: function () {
-    if (this.storageProbe) { this.storageProbe.randomRead(); }
-  },
-
-  onDiagNextExp: function () {
-    if (!this.storageProbe) { return; }
-    this.storageProbe.nextExp();
-    this.syncDiagLabels();
-  },
-
-  onDiagNextSize: function () {
-    if (!this.storageProbe) { return; }
-    this.storageProbe.nextSize();
-    this.syncDiagLabels();
-  },
-
-  onDiagNextChunk: function () {
-    if (!this.storageProbe) { return; }
-    this.storageProbe.nextChunkSize();
-    this.syncDiagLabels();
-  },
-
-  onDiagNextMode: function () {
-    if (!this.storageProbe) { return; }
-    this.storageProbe.nextMode();
-    this.syncDiagLabels();
   },
 
   onDiagExit: function () {
-    if (this.storageProbe) {
-      this.storageProbe.destroy();
-      this.storageProbe = null;
+    if (this.binProbe) {
+      this.binProbe.destroy();
+      this.binProbe = null;
     }
-    this.showDiagnostics = false;
+    if (this.gpsProbe) {
+      this.gpsProbe.destroy();
+      this.gpsProbe = null;
+    }
+    this.showBinaryDiag = false;
+    this.showGpsMain = false;
+    this.showGpsDetail = false;
     this.showNormalNav = true;
     this.hasRenderedInitial = false;
     this.tryInitialRender();

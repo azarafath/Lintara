@@ -40,3 +40,4 @@ Physical test result on `FILE 32 KB` (Phase 1.5A):
 - **Chunked write**: `writeText` writes in `chunkSize` segments (`append: false` for chunk 0, `append: true` for chunks 1..N).
 - **Binary chunked round-trip (`BIN`)**: `writeArrayBuffer`/`readArrayBuffer` with signed deterministic `Int16Array` values (`expectedInt16(wordIdx)`, includes negative coordinates), sizes `256 B`, `1 KB`, `2 KB`, `4 KB`, `8 KB`, `16 KB`, `32 KB`.
 - **Fallback if offset reads fail on device**: Split route data into numbered static files (`tile_0.txt`, `tile_1.txt`, ... <= 4096 B each) in Phase 1.5B / Phase 2.
+

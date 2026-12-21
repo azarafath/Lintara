@@ -1,13 +1,15 @@
 # Lintara — Changelog
 
-## [0.1.0-alpha — Phase 1.5A.2] - 2026-12-21
-### Added
-- Rewrote `StorageProbe.js` as a cooperative async state machine with `opId` stale-callback rejection, `5000 ms` per-operation watchdog, `complete` callbacks, and no overlapping timers.
-- Added A/B/C/D/E experiment selector (`A-DIR`, `B-50`, `C-200`, `D-MAN`, `E-QUIET`).
-- Added independent counters (`S` submitted, `OK` success, `F` fail, `C` complete, `V` verified).
-- Added manual single-step mode (`Step` button — 1 chunk per tap) and read-only random-access offset test (`Rand` button — `[0, 4096, 8192, 16384, 24576, 28672]`).
-- Built `exports/Lintara_0.1.0_Phase1_5A2_StorageDebug.hap` (`267,397` B, `BUILD SUCCESSFUL` in `44.1 s`, `0` CSS/JS warnings) and restored `ENABLE_STORAGE_DIAGNOSTICS = false`.
+## [0.1.0-alpha — Phase 1.5B] - 2026-12-21
+### Confirmed Physically (Phase 1.5A.2 on Watch Fit 4 Pro)
+- `FILE 32 KB / 4 KB` (`B-50`, `C-200`, `E-QUIET`): **8/8 `S9 OK9 F0 C9 V8`, `RESTART OK`**.
+- `FILE 64 KB / 4 KB` (`E-QUIET` `7803 ms` `PASS`, `B-50` `10472 ms` `RESTART OK`): **16/16 `S17 OK17 F0 C17 V16`**.
+- Random access `FILE 64 KB` offset `28672`, len `256`: `156 ms`, `RAND PASS`.
+- Stroke-based map & markers confirmed visible.
 
-### Confirmed Physically (Watch Fit 4 Pro)
-- Stroke-based canvas markers (`MapFix.hap`) confirmed **visible**: white position chevron, turn arrowhead, red north pointer, street map, route.
-- Repeatable stall at displayed chunk `7` across `FILE WRITE 32KB/4KB (7/8)`, `FILE READ 32KB/4KB (7/8)`, `FILE READ 32KB/2KB (7/16)`, and `FILE READ 32KB/1KB (7/32)`.
+### Added
+- Created `diagnostics/BinaryProbe.js` fixing `S9 OK1 F0 C1 V0` counter omission, separating `META` vs `DATA` vs `VER`, adding explicit LE `Int16` + unaligned offset `257` byte-level verification, random access matrix, and 5 negative corruption tests.
+- Created `diagnostics/GpsProbe.js` (single active subscription, strict validation, no undeclared `data.speed`, 1 Hz UI throttle, hidden coords on main view + `DETAIL` screen).
+- Switched `DiagnosticConfig.js` to `DIAG_MODE = 'NONE' | 'BINARY' | 'GPS'`.
+- Created `BINARY_INTEGRITY_AUDIT.md`, `BINARY_RANDOM_ACCESS.md`, `GPS_COMPATIBILITY.md`, `GPS_PHYSICAL_TEST.md`, `CONNECTIVITY_RESEARCH.md`, `TRANSFER_DECISION_MATRIX.md`, `PHASE_1_5B_REPORT.md`.
+- Built `Lintara_0.1.0_Phase1_5B_BinaryTest.hap` and `Lintara_0.1.0_Phase1_5B_GPSTest.hap`, then restored `DIAG_MODE = 'NONE'`.

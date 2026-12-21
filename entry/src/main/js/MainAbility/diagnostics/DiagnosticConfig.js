@@ -1,4 +1,5 @@
-// Development-only diagnostic configuration flag for Phase 1.5A.
-// Production / normal baseline MUST keep this false.
-export var ENABLE_STORAGE_DIAGNOSTICS = false;
-
+// Build-time diagnostic selector for Phase 1.5B.
+// 'NONE'   -> normal Lintara static navigation UI (default / production)
+// 'BINARY' -> Phase 1.5B.1 Binary integrity, random access, and negative tests
+// 'GPS'    -> Phase 1.5B.2 Standalone GPS diagnostic screen
+export var DIAG_MODE = 'NONE';
