@@ -4,8 +4,9 @@
 Checks:
 - All pages registered in entry/src/main/config.json
 - Every HML onclick="handler" resolves to a matching JS method
-- ZERO Lite-unsupported router.push() / router.back() calls
+- ZERO Lite-unsupported router.push() / router.back() / router.clear() calls across ALL MainAbility JS
 - Every router.replace({ uri: '...' }) destination is registered in config.json
+- Every secondary page has a working return route back to pages/index/index
 - Prints full navigation graph & summary counts
 """
 import json
@@ -31,6 +32,19 @@ def main():
     unsupported_router = []
     valid_routes = []
     invalid_routes = []
+    missing_returns = []
+
+    # Scan ALL MainAbility JS files for prohibited ArkUI.Full router methods
+    for root, _, files in os.walk(ABILITY_DIR):
+        for fn in sorted(files):
+            if not fn.endswith(".js"):
+                continue
+            fpath = os.path.join(root, fn)
+            rel_js = os.path.relpath(fpath, ABILITY_DIR).replace(os.sep, "/")
+            js_txt = re.sub(r"//.*", "", open(fpath, encoding="utf-8", errors="replace").read())
+            for bad in ("router.push(", "router.back(", "router.clear("):
+                if bad in js_txt:
+                    unsupported_router.append((rel_js, bad[:-1]))
 
     for rel in pages:
         base = os.path.join(ABILITY_DIR, rel.replace("/", os.sep))
@@ -49,18 +63,17 @@ def main():
             else:
                 missing_handlers.append((rel, c))
 
-        js_no_comments = re.sub(r"//.*", "", js)
-        if "router.push(" in js_no_comments:
-            unsupported_router.append((rel, "router.push"))
-        if "router.back(" in js_no_comments:
-            unsupported_router.append((rel, "router.back"))
-
+        page_dests = []
         for m in re.finditer(r"['\"](pages/[a-zA-Z0-9_/]+)['\"]", js):
             dest = m.group(1)
+            page_dests.append(dest)
             if dest in page_set:
                 valid_routes.append((rel, dest))
             else:
                 invalid_routes.append((rel, dest))
+
+        if rel != "pages/index/index" and "pages/index/index" not in page_dests:
+            missing_returns.append(rel)
 
     print(f"Interactive onclick components: {total_clicks}")
     print(f"Resolved JS handlers: {resolved_clicks}/{total_clicks}")
@@ -68,9 +81,13 @@ def main():
     for rel, h in missing_handlers:
         print(f"  [FAIL] {rel}: missing handler '{h}'")
 
-    print(f"Unsupported Lite router calls (push/back): {len(unsupported_router)}")
+    print(f"Unsupported Lite router calls (push/back/clear): {len(unsupported_router)}")
     for rel, call in unsupported_router:
         print(f"  [FAIL] {rel}: uses unsupported {call}() (ArkUI.Full only!)")
+
+    print(f"Secondary pages missing return to home: {len(missing_returns)}")
+    for rel in missing_returns:
+        print(f"  [FAIL] {rel}: no return route to pages/index/index")
 
     print(f"Valid navigation edges ({len(valid_routes)}):")
     for src, dst in sorted(set(valid_routes)):
@@ -80,7 +97,7 @@ def main():
     for src, dst in invalid_routes:
         print(f"  [FAIL] {src} -> {dst} (not in config.json)")
 
-    failed = bool(missing_handlers or unsupported_router or invalid_routes)
+    failed = bool(missing_handlers or unsupported_router or invalid_routes or missing_returns)
     print(f"Audit result: {'FAIL' if failed else 'PASS'}")
     sys.exit(1 if failed else 0)
 
