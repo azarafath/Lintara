@@ -11,6 +11,8 @@
 | Phase 1.5A StorageTest (`flag = true`) | `222,341` | `-1` | Same compiled bundle; only 1 boolean literal changed |
 | **Phase 1.5A.1 MapFix (`flag = false`)** | **`246,919`** | `+24,577` | Expanded chunked `StorageProbe` + stroke markers |
 | **Phase 1.5A.1 StorageTest (`flag = true`)** | **`246,918`** | `-1` | Same compiled bundle; only 1 boolean literal changed |
+| Phase 1.5B.1 ConnectivityTest (isolated) | `181,382` | `-65,536` | Standalone `@system.fetch` probe only |
+| **Phase 1.5B.2 TransferTest (isolated)** | **`230,534`** | `+49,152` | Standalone `TransferEngine` + `CRC32` + `Base64Decoder` + `BinaryStorage` (`index.js` = `42,928 B`) |
 
 ### Why Baseline & StorageTest Differ by Only 1 Byte
 `pages/index/index.js` statically imports `DiagnosticConfig.js` and `StorageProbe.js`, and `index.hml` / `index.css` contain the diagnostic markup/styles unconditionally. Toggling `ENABLE_STORAGE_DIAGNOSTICS` changes only a single boolean literal inside the packaged JS, which produces a 1-byte difference after compilation/compression.
