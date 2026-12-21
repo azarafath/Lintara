@@ -1,45 +1,41 @@
 <stack class="root">
-  <!-- LIVE NAVIGATION / SIMULATION / GPS OVERVIEW CANVAS -->
+  <!-- FULL-BLEED AMOLED NAVIGATION CANVAS -->
   <canvas ref="navCanvas" class="nav-canvas" show="{{ showCanvas }}" style="width: 408px; height: 480px;"></canvas>
 
-  <!-- GPS WAITING OVERLAY (NO FAKE TURN OR CHEVRON!) -->
+  <!-- GPS WAITING (NO FAKE ARROW OR CHEVRON!) -->
   <div class="wait-top" show="{{ showWait }}">
     <text class="wait-title">Looking for GPS</text>
     <text class="wait-sub">Move outdoors for a clear sky</text>
   </div>
-
   <div class="wait-bottom" show="{{ showWait }}">
     <text class="btn-sim-sm" onclick="onSwitchToSim">Simulate</text>
     <text class="btn-cancel-sm" onclick="onExitHome">Cancel</text>
   </div>
 
-  <!-- ACTIVE GUIDANCE TOP BAR (ONLY WHEN GPS LOCKED OR SIMULATING!) -->
+  <!-- FLOATING TOP TURN DISTANCE (ARROW + YELLOW BAR DRAWN ON CANVAS!) -->
   <div class="turn-top" show="{{ showGuidance }}">
-    <text class="turn-dist">{{ turnDistNum }}</text>
-    <text class="turn-unit">{{ turnDistUnit }}</text>
+    <text class="turn-dist" style="color: {{ turnCol }};">{{ turnDistNum }}</text>
+    <text class="turn-unit" style="color: {{ turnCol }};">{{ turnDistUnit }}</text>
   </div>
 
+  <!-- TINY TAPPABLE SIM SPEED CHIP (ONLY DURING SIMULATION) -->
   <text class="sim-badge" show="{{ showSimBadge }}" onclick="onCycleSpeed">{{ simBadgeText }}</text>
+
+  <!-- NORTH LABEL (RIGHT SIDE) -->
   <text class="north-lbl" show="{{ showGuidance }}">N</text>
-  <text class="gps-alert" show="{{ showAlert }}" style="color: {{ alertColor }};">{{ alertText }}</text>
 
-  <!-- COMPACT ZOOM / RECENTER CONTROLS -->
-  <div class="zoom-col" show="{{ showGuidance }}">
-    <text class="z-btn" onclick="onZoomIn">+</text>
-    <text class="z-btn" onclick="onZoomOut">-</text>
-    <text class="z-btn" onclick="onRecenter">C</text>
-  </div>
-
-  <!-- BOTTOM REMAINING DISTANCE (TAP FOR CONTROLS) -->
-  <div class="bottom-bar" show="{{ showGuidance }}" onclick="onOpenControls">
-    <text class="rem-txt">{{ remText }}</text>
-  </div>
+  <!-- MINIMAL FLOATING BOTTOM DISTANCE (TAP FOR MENU) -->
+  <text class="rem-txt" show="{{ showGuidance }}" onclick="onOpenControls">{{ remText }}</text>
 
   <!-- SESSION CONTROLS -->
   <div class="ov-root" show="{{ showCtrl }}">
     <text class="ov-title">{{ ctrlTitle }}</text>
     <text class="ov-sub">{{ remText }}</text>
     <text class="btn-pri" onclick="onTogglePause">{{ pauseLabel }}</text>
+    <div class="zoom-row">
+      <text class="btn-z" onclick="onZoomIn">Zoom +</text>
+      <text class="btn-z" onclick="onZoomOut">Zoom -</text>
+    </div>
     <text class="btn-sec" onclick="onResumeMap">Map</text>
     <text class="btn-del" onclick="onAskFinish">Finish</text>
   </div>
