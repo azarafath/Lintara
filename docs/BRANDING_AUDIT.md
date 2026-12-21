@@ -26,3 +26,4 @@
 3. **Zero active Jakarta/transit strings in UI**: `index.hml`, `index.css`, `index.js`, `demo_map.js`, and `MapRenderer.js` contain **zero** references to `JakMaps`, `Jakarta`, `Monas`, `Bundaran HI`, `MRT`, `KRL`, `LRT`, or `TJ`.
 4. **Indonesian UI text**: `Sisa 1,1 km` is intentionally hardcoded for Phase 1 matching the PRD spec; future localization can add `i18n/id-ID.json` alongside `en-US.json`.
 5. **Icon Format Requirements (Lite Wearable)**: `104 × 104 px` PNG (RGBA with circular transparent mask) is the confirmed working format packaged by `LegacyCompileResource` with 0 warnings.
+

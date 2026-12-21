@@ -11,6 +11,8 @@ import {
   DEMO_TURN_ICON
 } from '../../data/demo_map.js';
 import { renderStaticMap } from '../../core/MapRenderer.js';
+import { ENABLE_STORAGE_DIAGNOSTICS } from '../../diagnostics/DiagnosticConfig.js';
+import { createStorageProbe } from '../../diagnostics/StorageProbe.js';
 
 var STATIC_MAP_DATA = {
   refWidth: DEMO_REF_WIDTH,
@@ -35,7 +37,20 @@ export default {
     northTop: 124,
     bottomLeft: 44,
     bottomTop: 416,
-    bottomWidth: 320
+    bottomWidth: 320,
+
+    // Gated by ENABLE_STORAGE_DIAGNOSTICS (false in baseline/production)
+    showNormalNav: true,
+    showDiagnostics: false,
+    diagPanelW: 348,
+    diagBtnW: 108,
+    diagApi: 'KV',
+    diagSize: '23 B',
+    diagWrite: '-',
+    diagRead: '-',
+    diagMatch: '-',
+    diagPersist: '-',
+    diagError: '-'
   },
 
   // Non-reactive lifecycle & diagnostic state
@@ -47,9 +62,16 @@ export default {
   lastSegmentCount: 0,
   lastRoutePointCount: 0,
   lastError: '',
+  storageProbe: null,
 
   onInit: function () {
     var self = this;
+    if (ENABLE_STORAGE_DIAGNOSTICS) {
+      this.storageProbe = createStorageProbe();
+      this.showNormalNav = false;
+      this.showDiagnostics = true;
+      this.syncDiagLabels();
+    }
     try {
       device.getInfo({
         success: function (info) {
@@ -82,15 +104,17 @@ export default {
   },
 
   onShow: function () {
-    // Do not force duplicate initial render during startup
-    if (this.canvasReady && !this.hasRenderedInitial) {
+    if (this.showNormalNav && this.canvasReady && !this.hasRenderedInitial) {
       this.tryInitialRender();
     }
   },
 
   onDestroy: function () {
-    // No timers, GPS subscriptions, or sensors active in Phase 1
     this.canvasReady = false;
+    if (this.storageProbe) {
+      this.storageProbe.destroy();
+      this.storageProbe = null;
+    }
   },
 
   applyLayout: function (w, h) {
@@ -109,10 +133,12 @@ export default {
     this.bottomLeft = safeInset;
     this.bottomTop = Math.round(418 * scaleY);
     this.bottomWidth = usableW;
+    this.diagPanelW = Math.max(260, w - 60);
+    this.diagBtnW = Math.floor((this.diagPanelW - 16) / 3);
   },
 
   tryInitialRender: function () {
-    if (this.hasRenderedInitial || !this.canvasReady || !this.layoutReady) {
+    if (!this.showNormalNav || this.hasRenderedInitial || !this.canvasReady || !this.layoutReady) {
       return;
     }
     this.drawOnce();
@@ -144,5 +170,105 @@ export default {
     } else {
       console.error('Lintara P1 render error: ' + stats.error);
     }
+  },
+
+  // --- Development-only storage diagnostic handlers (inactive when flag is false) ---
+  syncDiagLabels: function () {
+    if (!this.storageProbe) {
+      return;
+    }
+    this.diagApi = this.storageProbe.getModeName();
+    this.diagSize = this.storageProbe.getCurrentSizeLabel();
+  },
+
+  onDiagWrite: function () {
+    var self = this;
+    if (!this.storageProbe) {
+      return;
+    }
+    this.diagWrite = '...';
+    this.diagError = '-';
+    this.storageProbe.write(function (res) {
+      self.diagWrite = res.msg;
+      self.diagError = res.ok ? '-' : res.code;
+    });
+  },
+
+  onDiagRead: function () {
+    var self = this;
+    if (!this.storageProbe) {
+      return;
+    }
+    this.diagRead = '...';
+    this.diagError = '-';
+    this.storageProbe.read(function (res) {
+      self.diagRead = res.msg;
+      self.diagError = res.ok ? '-' : res.code;
+      if (res.ok && res.persisted) {
+        self.diagPersist = 'RESTART OK';
+      } else if (res.ok) {
+        self.diagPersist = 'SAME RUN';
+      }
+    });
+  },
+
+  onDiagVerify: function () {
+    if (!this.storageProbe) {
+      return;
+    }
+    var res = this.storageProbe.verify();
+    this.diagMatch = res.msg;
+  },
+
+  onDiagDelete: function () {
+    var self = this;
+    if (!this.storageProbe) {
+      return;
+    }
+    this.diagWrite = '...';
+    this.storageProbe.remove(function (res) {
+      self.diagWrite = res.ok ? 'DELETED' : 'FAIL';
+      self.diagRead = '-';
+      self.diagMatch = '-';
+      self.diagPersist = '-';
+      self.diagError = res.ok ? '-' : res.code;
+    });
+  },
+
+  onDiagNextSize: function () {
+    if (!this.storageProbe) {
+      return;
+    }
+    this.storageProbe.nextSize();
+    this.syncDiagLabels();
+    this.diagWrite = '-';
+    this.diagRead = '-';
+    this.diagMatch = '-';
+    this.diagPersist = '-';
+    this.diagError = '-';
+  },
+
+  onDiagNextMode: function () {
+    if (!this.storageProbe) {
+      return;
+    }
+    this.storageProbe.nextMode();
+    this.syncDiagLabels();
+    this.diagWrite = '-';
+    this.diagRead = '-';
+    this.diagMatch = '-';
+    this.diagPersist = '-';
+    this.diagError = '-';
+  },
+
+  onDiagExit: function () {
+    if (this.storageProbe) {
+      this.storageProbe.destroy();
+      this.storageProbe = null;
+    }
+    this.showDiagnostics = false;
+    this.showNormalNav = true;
+    this.hasRenderedInitial = false;
+    this.tryInitialRender();
   }
 };

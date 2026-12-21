@@ -1,14 +1,43 @@
 <stack class="root">
-  <canvas ref="mapCanvas" class="map-canvas" style="width: {{ canvasW }}px; height: {{ canvasH }}px;"></canvas>
+  <canvas ref="mapCanvas" class="map-canvas" show="{{ showNormalNav }}" style="width: {{ canvasW }}px; height: {{ canvasH }}px;"></canvas>
 
-  <div class="turn-header" style="left: {{ turnLeft }}px; top: {{ turnTop }}px; width: {{ turnWidth }}px;">
+  <div class="turn-header" show="{{ showNormalNav }}" style="left: {{ turnLeft }}px; top: {{ turnTop }}px; width: {{ turnWidth }}px;">
     <text class="turn-dist">220</text>
     <text class="turn-unit">m</text>
   </div>
 
-  <text class="north-label" style="left: {{ northLeft }}px; top: {{ northTop }}px;">N</text>
+  <text class="north-label" show="{{ showNormalNav }}" style="left: {{ northLeft }}px; top: {{ northTop }}px;">N</text>
 
-  <div class="bottom-bar" style="left: {{ bottomLeft }}px; top: {{ bottomTop }}px; width: {{ bottomWidth }}px;">
+  <div class="bottom-bar" show="{{ showNormalNav }}" style="left: {{ bottomLeft }}px; top: {{ bottomTop }}px; width: {{ bottomWidth }}px;">
     <text class="remaining-text">Sisa 1,1 km</text>
+  </div>
+
+  <!-- ISOLATED DEVELOPMENT-ONLY STORAGE DIAGNOSTIC (ENABLE_STORAGE_DIAGNOSTICS) -->
+  <div class="diag-root" show="{{ showDiagnostics }}">
+    <text class="diag-title">LINTARA</text>
+    <text class="diag-sub">STORAGE TEST</text>
+
+    <div class="diag-panel" style="width: {{ diagPanelW }}px;">
+      <text class="diag-row" style="width: {{ diagPanelW }}px;">API: {{ diagApi }}  |  SIZE: {{ diagSize }}</text>
+      <text class="diag-row" style="width: {{ diagPanelW }}px;">WRITE: {{ diagWrite }}</text>
+      <text class="diag-row" style="width: {{ diagPanelW }}px;">READ: {{ diagRead }}</text>
+      <text class="diag-row" style="width: {{ diagPanelW }}px;">MATCH: {{ diagMatch }}</text>
+      <text class="diag-row" style="width: {{ diagPanelW }}px;">PERSIST: {{ diagPersist }}</text>
+      <text class="diag-row-warn" style="width: {{ diagPanelW }}px;">ERR: {{ diagError }}</text>
+    </div>
+
+    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
+      <text class="diag-btn-primary" style="width: {{ diagBtnW }}px;" onclick="onDiagWrite">Write</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagRead">Read</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagVerify">Verify</text>
+    </div>
+
+    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagDelete">Delete</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextSize">Size</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextMode">API</text>
+    </div>
+
+    <text class="diag-exit" style="width: {{ diagPanelW }}px;" onclick="onDiagExit">Exit to Map</text>
   </div>
 </stack>
