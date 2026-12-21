@@ -119,7 +119,7 @@ export default {
       success: function (m) {
         if (s.destroyed) { return; }
         if (m === 'SIM') { s.startSim(); }
-        else if (m === 'MAP') { s.mode = 'MAP'; s.showWait = false; s.showGuidance = false; s.showExplore = true; s.showSimBadge = false; s.remText = 'Explore map'; s.drawNav(); s.startGps(); }
+        else if (m === 'MAP') { s.mode = 'MAP'; s.showWait = false; s.showGuidance = false; s.showExplore = true; s.showSimBadge = false; s.remText = 'Explore map'; setTimeout(function () { if (!s.destroyed) { try { s.drawNav(); } catch (e) {} } }, 100); s.startGps(); }
         else { s.remText = fmtD(s.totalDistM, s.unit) + ' left'; s.showWait = true; s.showGuidance = false; s.showSimBadge = false; s.drawOverview(); s.startGps(); }
       },
       fail: function () { if (!s.destroyed) { s.drawOverview(); s.startGps(); } }
@@ -154,7 +154,8 @@ export default {
     this.stopGps(); this.stopSim(); this.mode = 'SIM'; this.hasFix = true; this.simDistM = 0; this.traveledM = 0;
     this.nearestIdx = 0; this.startTs = Date.now(); this.paused = false; this.showWait = false; this.showExplore = false;
     this.showGuidance = true; this.showSimBadge = true; this.simBadgeText = 'SIM ' + SPEEDS[this.speedIdx] + 'x';
-    this.stepSim();
+    var s = this;
+    this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 100);
   },
   stopSim: function () { if (this.simTimer !== null) { clearTimeout(this.simTimer); this.simTimer = null; } },
   // Cooperative setTimeout (NEVER overlaps frames or floods JerryScript GC!)
@@ -175,7 +176,8 @@ export default {
       }
       if (this.simDistM >= this.totalDistM && r.length >= 3) { px = r[r.length - 3]; py = r[r.length - 2]; }
       this.cx = px; this.cy = py; this.lastX = px; this.lastY = py;
-      this.update(px, py); this.drawNav();
+      this.update(px, py);
+      try { this.drawNav(); } catch (e) {}
       if (this.simDistM >= this.totalDistM) { return; }
     }
     this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 2500);
@@ -230,13 +232,15 @@ export default {
   },
   // ZERO heap allocations per frame! All coordinates computed as scalar locals.
   drawNav: function () {
-    var ctx = this.getCtx(); if (!ctx) { return; }
+    var el = this.$refs.navCanvas;
+    var ctx = (el && el.getContext) ? el.getContext('2d') : null;
+    if (!ctx) { return; }
     var w = 408, h = 480, ox = 204, oy = (this.mode === 'MAP' ? 240 : 328), sc = SCALES[this.scaleIdx];
     var rot = (this.mode === 'MAP' ? 0 : (Math.PI / 2 - this.hdg)), cs = Math.cos(rot), sn = Math.sin(rot);
     var cx = this.cx, cy = this.cy, i, rx, ry, x1, y1, x2, y2, bw, bh;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
 
-    // 1. Solid blue-slate landmark buildings (tight viewport cull -> ~3-5 fillRects!)
+    // 1. Solid blue-slate landmark buildings (tight viewport cull)
     if (this.detail !== 'LOW') {
       ctx.fillStyle = '#18324C';
       for (i = 0; i < BLDG_BOX.length; i += 4) {
@@ -244,7 +248,7 @@ export default {
         x1 = ox + (rx * cs - ry * sn) * sc; y1 = oy - (rx * sn + ry * cs) * sc;
         bw = Math.max(8, BLDG_BOX[i + 2] * sc); bh = Math.max(8, BLDG_BOX[i + 3] * sc);
         if (x1 + bw * 0.5 < 0 || x1 - bw * 0.5 > w || y1 + bh * 0.5 < 0 || y1 - bh * 0.5 > h) { continue; }
-        ctx.fillRect(x1 - bw * 0.5, y1 - bh * 0.5, bw, bh);
+        ctx.fillRect(Math.round(x1 - bw * 0.5), Math.round(y1 - bh * 0.5), Math.round(bw), Math.round(bh));
       }
     }
 
