@@ -1,16 +1,13 @@
 # Lintara — Changelog
 
-## [0.1.0-alpha — Phase 1.5A.1] - 2026-12-21
-### Fixed
-- Replaced `fill()`/`closePath()` markers in `MapRenderer.js` (`drawPositionMarker`, `drawLeftTurnArrow`, `drawNorthPointer`) with pure stroke-based geometry after physical Watch Fit 4 Pro testing showed filled polygons missing while strokes rendered.
-
+## [0.1.0-alpha — Phase 1.5A.2] - 2026-12-21
 ### Added
-- Sequential chunked file reader/writer in `StorageProbe.js` using `file.get` + explicit `position`/`length` (`4096/2048/1024 B` configurable fallback), fixing the omitted-`length` 4096 B default read root cause.
-- Position-specific deterministic ASCII payload (`XXXXXX:YYYYYYYY\n`) verified one chunk at a time without allocating the full file string in RAM.
-- Expanded text sizes (`1 KB`, `2 KB`, `4 KB`, `4097 B`, `8 KB`, `16 KB`, `32 KB`, optional `64 KB`) and binary `Int16Array` sizes (`256 B`, `1 KB`, `2 KB`, `4 KB`, `8 KB`, `16 KB`, `32 KB`).
-- Updated diagnostic UI to display `API`, `CHK`, `TGT`, `ACT`, `WRITE`, `READ`, `CHUNK`, `MATCH`, `PERSIST`, and `ERR`.
-- Created `docs/CHUNKED_STORAGE.md` and `docs/CANVAS_COMPATIBILITY.md`.
-- Exported `Lintara_0.1.0_Phase1_5A1_MapFix.hap` (`246,919` B) and `Lintara_0.1.0_Phase1_5A1_StorageTest.hap` (`246,918` B), then restored `ENABLE_STORAGE_DIAGNOSTICS = false`.
+- Rewrote `StorageProbe.js` as a cooperative async state machine with `opId` stale-callback rejection, `5000 ms` per-operation watchdog, `complete` callbacks, and no overlapping timers.
+- Added A/B/C/D/E experiment selector (`A-DIR`, `B-50`, `C-200`, `D-MAN`, `E-QUIET`).
+- Added independent counters (`S` submitted, `OK` success, `F` fail, `C` complete, `V` verified).
+- Added manual single-step mode (`Step` button — 1 chunk per tap) and read-only random-access offset test (`Rand` button — `[0, 4096, 8192, 16384, 24576, 28672]`).
+- Built `exports/Lintara_0.1.0_Phase1_5A2_StorageDebug.hap` (`267,397` B, `BUILD SUCCESSFUL` in `44.1 s`, `0` CSS/JS warnings) and restored `ENABLE_STORAGE_DIAGNOSTICS = false`.
 
-## [0.1.0-alpha — Phase 1.1 & Phase 1.5A] - 2026-12-21
-- Initialized local Git repo (`v0.1.0-alpha`), exported standalone preview PNGs, audited render guard, and implemented initial storage probe.
+### Confirmed Physically (Watch Fit 4 Pro)
+- Stroke-based canvas markers (`MapFix.hap`) confirmed **visible**: white position chevron, turn arrowhead, red north pointer, street map, route.
+- Repeatable stall at displayed chunk `7` across `FILE WRITE 32KB/4KB (7/8)`, `FILE READ 32KB/4KB (7/8)`, `FILE READ 32KB/2KB (7/16)`, and `FILE READ 32KB/1KB (7/32)`.

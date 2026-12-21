@@ -42,22 +42,26 @@ export default {
     // Gated by ENABLE_STORAGE_DIAGNOSTICS (false in baseline/production)
     showNormalNav: true,
     showDiagnostics: false,
-    diagPanelW: 348,
-    diagPanelInnerW: 322,
-    diagBtnW: 108,
-    diagApi: 'KV',
-    diagTarget: '23 B',
-    diagActual: '-',
+    diagPanelW: 356,
+    diagPanelInnerW: 334,
+    diagBtnW: 110,
+    diagApi: 'FILE',
+    diagTarget: '32 KB',
     diagChunkSize: '4 KB',
-    diagWrite: '-',
-    diagRead: '-',
+    diagExp: 'B-50',
+    diagOp: '-',
+    diagStage: '-',
+    diagCb: '-',
     diagChunk: '-',
-    diagMatch: '-',
-    diagPersist: '-',
-    diagError: '-'
+    diagOffset: '-',
+    diagTotal: '-',
+    diagActual: '-',
+    diagCounters: 'S0 OK0 F0 C0 V0',
+    diagResult: '-',
+    diagError: '-',
+    diagElapsed: '0ms'
   },
 
-  // Non-reactive lifecycle & diagnostic state
   hasRenderedInitial: false,
   canvasReady: false,
   layoutReady: false,
@@ -71,7 +75,9 @@ export default {
   onInit: function () {
     var self = this;
     if (ENABLE_STORAGE_DIAGNOSTICS) {
-      this.storageProbe = createStorageProbe();
+      this.storageProbe = createStorageProbe(function (patch) {
+        self.applyTelemetry(patch);
+      });
       this.showNormalNav = false;
       this.showDiagnostics = true;
       this.syncDiagLabels();
@@ -137,8 +143,8 @@ export default {
     this.bottomLeft = safeInset;
     this.bottomTop = Math.round(418 * scaleY);
     this.bottomWidth = usableW;
-    this.diagPanelW = Math.max(260, w - 60);
-    this.diagPanelInnerW = this.diagPanelW - 26;
+    this.diagPanelW = Math.max(260, w - 52);
+    this.diagPanelInnerW = this.diagPanelW - 22;
     this.diagBtnW = Math.floor((this.diagPanelW - 16) / 3);
   },
 
@@ -177,7 +183,20 @@ export default {
     }
   },
 
-  // --- Development-only storage diagnostic handlers ---
+  applyTelemetry: function (patch) {
+    if (patch.op !== undefined) { this.diagOp = patch.op; }
+    if (patch.stage !== undefined) { this.diagStage = patch.stage; }
+    if (patch.cb !== undefined) { this.diagCb = patch.cb; }
+    if (patch.chunk !== undefined) { this.diagChunk = patch.chunk; }
+    if (patch.offset !== undefined) { this.diagOffset = patch.offset; }
+    if (patch.total !== undefined) { this.diagTotal = patch.total; }
+    if (patch.actual !== undefined) { this.diagActual = patch.actual; }
+    if (patch.counters !== undefined) { this.diagCounters = patch.counters; }
+    if (patch.result !== undefined) { this.diagResult = patch.result; }
+    if (patch.err !== undefined) { this.diagError = patch.err; }
+    if (patch.elapsed !== undefined) { this.diagElapsed = patch.elapsed; }
+  },
+
   syncDiagLabels: function () {
     if (!this.storageProbe) {
       return;
@@ -185,103 +204,47 @@ export default {
     this.diagApi = this.storageProbe.getModeName();
     this.diagTarget = this.storageProbe.getTargetLabel();
     this.diagChunkSize = this.storageProbe.getChunkLabel();
-  },
-
-  resetDiagStatus: function () {
-    this.diagActual = '-';
-    this.diagWrite = '-';
-    this.diagRead = '-';
-    this.diagChunk = '-';
-    this.diagMatch = '-';
-    this.diagPersist = '-';
-    this.diagError = '-';
+    this.diagExp = this.storageProbe.getExpName();
   },
 
   onDiagWrite: function () {
-    var self = this;
-    if (!this.storageProbe) {
-      return;
-    }
-    this.diagWrite = 'WRITING...';
-    this.diagRead = '-';
-    this.diagMatch = '-';
-    this.diagPersist = '-';
-    this.diagError = '-';
-    this.storageProbe.write(function (res) {
-      self.diagWrite = res.writeMsg;
-      self.diagActual = res.actual || '-';
-      if (res.chunkText) {
-        self.diagChunk = res.chunkText;
-      }
-      self.diagError = res.code || '-';
-    }, function (prog) {
-      self.diagChunk = prog;
-    });
+    if (this.storageProbe) { this.storageProbe.write(); }
   },
 
   onDiagRead: function () {
-    var self = this;
-    if (!this.storageProbe) {
-      return;
-    }
-    this.diagRead = 'READING...';
-    this.diagMatch = '-';
-    this.diagError = '-';
-    this.storageProbe.readAndVerify(function (res) {
-      self.diagRead = res.readMsg;
-      self.diagMatch = res.matchMsg;
-      self.diagActual = res.actual || '-';
-      self.diagChunk = res.chunkText || '-';
-      self.diagError = res.code || '-';
-      if (res.ok && res.persisted) {
-        self.diagPersist = 'RESTART OK';
-      } else if (res.ok) {
-        self.diagPersist = 'SAME RUN';
-      } else if (res.persisted) {
-        self.diagPersist = 'RESTART FAIL';
-      }
-    }, function (prog) {
-      self.diagChunk = prog;
-    });
+    if (this.storageProbe) { this.storageProbe.read(); }
   },
 
-  onDiagDelete: function () {
-    var self = this;
-    if (!this.storageProbe) {
-      return;
-    }
-    this.diagWrite = 'DEL...';
-    this.storageProbe.remove(function (res) {
-      self.resetDiagStatus();
-      self.diagWrite = res.writeMsg;
-      self.diagError = res.code || '-';
-    });
+  onDiagStep: function () {
+    if (this.storageProbe) { this.storageProbe.stepRead(); }
+  },
+
+  onDiagRand: function () {
+    if (this.storageProbe) { this.storageProbe.randomRead(); }
+  },
+
+  onDiagNextExp: function () {
+    if (!this.storageProbe) { return; }
+    this.storageProbe.nextExp();
+    this.syncDiagLabels();
   },
 
   onDiagNextSize: function () {
-    if (!this.storageProbe) {
-      return;
-    }
+    if (!this.storageProbe) { return; }
     this.storageProbe.nextSize();
     this.syncDiagLabels();
-    this.resetDiagStatus();
   },
 
   onDiagNextChunk: function () {
-    if (!this.storageProbe) {
-      return;
-    }
+    if (!this.storageProbe) { return; }
     this.storageProbe.nextChunkSize();
     this.syncDiagLabels();
   },
 
   onDiagNextMode: function () {
-    if (!this.storageProbe) {
-      return;
-    }
+    if (!this.storageProbe) { return; }
     this.storageProbe.nextMode();
     this.syncDiagLabels();
-    this.resetDiagStatus();
   },
 
   onDiagExit: function () {

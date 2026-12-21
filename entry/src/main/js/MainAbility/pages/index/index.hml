@@ -12,33 +12,36 @@
     <text class="remaining-text">Sisa 1,1 km</text>
   </div>
 
-  <!-- ISOLATED DEVELOPMENT-ONLY STORAGE DIAGNOSTIC (ENABLE_STORAGE_DIAGNOSTICS) -->
+  <!-- ISOLATED DEVELOPMENT-ONLY STORAGE DEBUGGER (ENABLE_STORAGE_DIAGNOSTICS) -->
   <div class="diag-root" show="{{ showDiagnostics }}">
-    <text class="diag-title">LINTARA STORAGE</text>
+    <text class="diag-title">{{ diagApi }} {{ diagTarget }}/{{ diagChunkSize }} · {{ diagExp }}</text>
 
     <div class="diag-panel" style="width: {{ diagPanelW }}px;">
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">API: {{ diagApi }}  |  CHK: {{ diagChunkSize }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">TGT: {{ diagTarget }}  |  ACT: {{ diagActual }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">WRITE: {{ diagWrite }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">READ: {{ diagRead }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">CHUNK: {{ diagChunk }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">MATCH: {{ diagMatch }}</text>
-      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">PERSIST: {{ diagPersist }}</text>
-      <text class="diag-row-warn" style="width: {{ diagPanelInnerW }}px;">ERR: {{ diagError }}</text>
+      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">OP: {{ diagOp }}  |  {{ diagElapsed }}</text>
+      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">STG: {{ diagStage }}  |  CB: {{ diagCb }}</text>
+      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">CHK: {{ diagChunk }}</text>
+      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">OFF: {{ diagOffset }}</text>
+      <text class="diag-row" style="width: {{ diagPanelInnerW }}px;">TOT: {{ diagTotal }}  |  ACT: {{ diagActual }}</text>
+      <text class="diag-row-ok" style="width: {{ diagPanelInnerW }}px;">{{ diagCounters }}</text>
+      <text class="diag-row-warn" style="width: {{ diagPanelInnerW }}px;">RES: {{ diagResult }}  ERR: {{ diagError }}</text>
     </div>
 
     <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
       <text class="diag-btn-primary" style="width: {{ diagBtnW }}px;" onclick="onDiagWrite">Write</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagRead">Read</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagDelete">Del</text>
+      <text class="diag-btn-primary" style="width: {{ diagBtnW }}px;" onclick="onDiagRead">Read</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagStep">Step</text>
     </div>
 
     <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagRand">Rand</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextExp">Exp</text>
       <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextSize">Size</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextChunk">Chunk</text>
-      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextMode">API</text>
     </div>
 
-    <text class="diag-exit" style="width: {{ diagPanelW }}px;" onclick="onDiagExit">Exit to Map</text>
+    <div class="diag-btn-row" style="width: {{ diagPanelW }}px;">
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextChunk">Chk</text>
+      <text class="diag-btn" style="width: {{ diagBtnW }}px;" onclick="onDiagNextMode">API</text>
+      <text class="diag-btn-exit" style="width: {{ diagBtnW }}px;" onclick="onDiagExit">Exit</text>
+    </div>
   </div>
 </stack>
