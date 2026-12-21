@@ -223,7 +223,7 @@ export default {
   },
   onBack: function () {
     this.onCancel();
-    router.back();
+    try { router.replace({ uri: 'pages/index/index' }); } catch (e) {}
   }
 };
 

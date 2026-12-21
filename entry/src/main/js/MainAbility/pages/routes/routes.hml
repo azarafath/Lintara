@@ -1,5 +1,5 @@
 <stack class="root">
-  <div class="rt-root" show="{{ mode === 'LIST' }}">
+  <div class="rt-root" show="{{ showList }}">
     <text class="title">MY ROUTES</text>
 
     <div class="rt-card" onclick="onOpenDemo">
@@ -12,7 +12,7 @@
       <text class="rt-meta">{{ syncMeta }}</text>
     </div>
 
-    <div class="empty-card" show="{{ !hasSynced }}">
+    <div class="empty-card" show="{{ showEmpty }}">
       <text class="empty-txt">No extra synced route yet.</text>
       <text class="empty-sub">Use Sync to download routes.</text>
     </div>
@@ -20,7 +20,7 @@
     <text class="btn-back" onclick="onBackHome">BACK</text>
   </div>
 
-  <div class="rt-root" show="{{ mode === 'DETAIL' }}">
+  <div class="rt-root" show="{{ showDetail }}">
     <text class="title">{{ detName }}</text>
     <text class="det-sub">{{ detMeta }}</text>
 
@@ -34,7 +34,7 @@
     </div>
   </div>
 
-  <div class="rt-root" show="{{ mode === 'CONFIRM' }}">
+  <div class="rt-root" show="{{ showConfirm }}">
     <text class="title">DELETE ROUTE?</text>
     <text class="det-sub">{{ detName }}</text>
     <div class="btn-row">

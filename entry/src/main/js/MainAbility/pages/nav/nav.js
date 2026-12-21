@@ -21,8 +21,14 @@ function fmtTime(sec) {
 
 export default {
   data: {
-    view: 'MAP',
+    showMap: true,
+    showCtrl: false,
+    showConfirm: false,
+    showSummary: false,
+    showGpsChip: true,
     paused: false,
+    ctrlTitle: 'SESSION',
+    pauseLabel: 'PAUSE',
     turnDir: 'STRAIGHT',
     turnDist: '--',
     remText: fmtDist(DEMO_META.distM),
@@ -99,7 +105,7 @@ export default {
           self.cy = ly;
           var gStatus = (acc > 0 && acc > 30) ? 'WEAK GPS' : '';
           self.updateGuidance(lx, ly, gStatus);
-          if (self.view === 'MAP') { self.draw(); }
+          if (self.showMap) { self.draw(); }
         },
         fail: function () {
           self.gpsAlert = true;
@@ -162,6 +168,14 @@ export default {
     } else {
       this.gpsAlert = false;
     }
+    this.showGpsChip = (this.showMap && this.gpsAlert);
+  },
+  setView: function (v) {
+    this.showMap = (v === 'MAP');
+    this.showCtrl = (v === 'CTRL');
+    this.showConfirm = (v === 'CONFIRM');
+    this.showSummary = (v === 'SUMMARY');
+    this.showGpsChip = (this.showMap && this.gpsAlert);
   },
   draw: function () {
     var el = this.$refs.navCanvas;
@@ -251,27 +265,31 @@ export default {
     ctx.stroke();
   },
   onOpenControls: function () {
-    this.view = 'CTRL';
+    this.setView('CTRL');
   },
   onResumeMap: function () {
-    this.view = 'MAP';
+    this.setView('MAP');
     var self = this;
     setTimeout(function () { self.draw(); }, 60);
   },
   onTogglePause: function () {
     if (this.paused) {
       this.paused = false;
+      this.ctrlTitle = 'SESSION';
+      this.pauseLabel = 'PAUSE';
       this.pausedMs += (Date.now() - this.pauseStart);
     } else {
       this.paused = true;
+      this.ctrlTitle = 'PAUSED';
+      this.pauseLabel = 'RESUME';
       this.pauseStart = Date.now();
     }
   },
   onAskFinish: function () {
-    this.view = 'CONFIRM';
+    this.setView('CONFIRM');
   },
   onCancelFinish: function () {
-    this.view = 'CTRL';
+    this.setView('CTRL');
   },
   onConfirmFinish: function () {
     this.stopGps();
@@ -289,10 +307,10 @@ export default {
     } else {
       this.sumPace = '--';
     }
-    this.view = 'SUMMARY';
+    this.setView('SUMMARY');
   },
   onDone: function () {
-    router.back();
+    try { router.replace({ uri: 'pages/index/index' }); } catch (e) {}
   }
 };
 

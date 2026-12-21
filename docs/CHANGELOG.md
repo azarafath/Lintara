@@ -1,5 +1,14 @@
 # Lintara — Changelog
 
+## [0.2.1-alpha — Critical Interaction & Routing Hotfix] - 2026-12-21
+### Fixed
+- Root-caused non-responsive MVP buttons via installed `@system.router.d.ts`: `router.push()` and `router.back()` are `ArkUI.Full`-only (not `ArkUI.Lite`). Replaced all 9 calls across all 5 pages with `try { router.replace({ uri }); } catch (e) {}`.
+- Added immediate tap feedback (`tapHint`) on Home screen buttons.
+- Simplified inline `show="{{ ... }}"` / ternary expressions in `routes` and `nav` to plain boolean/string reactive properties.
+- Enlarged Concept 04 launcher icon optical size (`86×94 px` visible symbol inside `104×104 px` AMOLED black canvas).
+- Added `tools/audit_mvp_interactions.py` (`26/26` handlers, `0` unsupported router calls, `9/9` valid edges — **PASS**).
+- Exported `exports/Lintara_0.2.1_alpha_MVP.hap` (`275,591` B, largest page `21.94 KiB`, `0` CSS/JS warnings, SHA-256 `a16361c2...`).
+
 ## [0.2.0-alpha — Functional MVP] - 2026-12-21
 ### Added
 - **Multi-page integrated Watch App** (`config.json` 5 independent FA Model pages, `<stack class="root">` + explicit heights, `0` CSS/JS warnings):

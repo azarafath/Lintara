@@ -1,16 +1,20 @@
 # Lintara — Project Status
 
-- **Working Name**: **Lintara** (`0.2.0-alpha` Functional MVP) — *Find Your Way.*
-- **Current Phase**: **v0.2.0-alpha Functional MVP Built & Audited (Awaiting Physical Watch Test)**
-- **Active Branch**: `feature/lintara-functional-mvp` (local only)
-- **Exported Integrated HAP**: `exports/Lintara_0.2.0_alpha_MVP.hap` (`259,207` B, `0` CSS/JS warnings, SHA-256 `1558e407...`)
+- **Working Name**: **Lintara** (`0.2.1-alpha` Interaction Hotfix) — *Find Your Way.*
+- **Current Phase**: **v0.2.1-alpha Built & Audited (Awaiting Single-Session Physical Test)**
+- **Active Branch**: `fix/mvp-interactions-v0.2.1` (local only)
+- **Exported Integrated HAP**: `exports/Lintara_0.2.1_alpha_MVP.hap` (`275,591` B, `0` CSS/JS warnings, SHA-256 `a16361c2...`)
 
 ## Independent Multi-Page Bundle Audit (`tools/audit_lite_page_size.py` — ALL OK)
-- `index/index.js` (Home): `9,768` B (`9.54 KiB`)
-- `routes/routes.js` (My Routes / Detail / Delete): `15,113` B (`14.76 KiB`)
-- `sync/sync.js` (Sync Route): `13,591` B (`13.27 KiB`)
-- `nav/nav.js` (OSM Vector Nav + GPS + Controls + Summary): `21,897` B (`21.38 KiB`)
-- `settings/settings.js` (Settings + About/OSM): `6,812` B (`6.65 KiB`)
+- `index/index.js` (Home): `10,432` B (`10.19 KiB`)
+- `routes/routes.js` (My Routes / Detail / Delete): `15,604` B (`15.24 KiB`)
+- `sync/sync.js` (Sync Route): `13,667` B (`13.35 KiB`)
+- `nav/nav.js` (OSM Vector Nav + GPS + Controls + Summary): `22,468` B (`21.94 KiB`)
+- `settings/settings.js` (Settings + About/OSM): `6,888` B (`6.73 KiB`)
+
+## v0.2.1-alpha Root Cause Fix
+- Migrated all 9 `ArkUI.Full`-only `router.push()` / `router.back()` calls to `ArkUI.Lite`-supported `router.replace({ uri })` (`tools/audit_mvp_interactions.py`: `26/26` handlers, `0` unsupported calls, `9/9` valid edges — **PASS**).
+- Enlarged Concept 04 launcher icon (`icon.png` / `icon_small.png`, `104×104 px`, symbol bbox `86×94 px`).
 
 ## Assets, Map Compiler & Web Importer
 - **3×3 Logo Exploration Board**: `docs/branding/lintara_logo_board_3x3.jpg` (Concept 04 cropped to `icon.png` & `icon_small.png`, `104×104 px`).

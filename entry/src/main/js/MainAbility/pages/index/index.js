@@ -5,10 +5,15 @@ import { DEMO_META } from '../../data/trunojoyo_data.js';
 export default {
   data: {
     routeName: DEMO_META.name,
-    routeMeta: '1.25 km • Offline Ready'
+    routeMeta: '1.25 km • Offline Ready',
+    hasHint: false,
+    tapHint: ''
   },
   onShow: function () {
     var self = this;
+    this.navigating = false;
+    this.hasHint = false;
+    this.tapHint = '';
     kv.get({
       key: 'lintara_active_route',
       success: function (val) {
@@ -28,16 +33,30 @@ export default {
       fail: function () {}
     });
   },
+  go: function (uri, msg) {
+    if (this.navigating) { return; }
+    this.navigating = true;
+    this.hasHint = true;
+    this.tapHint = msg;
+    var self = this;
+    try {
+      // Lite Wearable (@syscap ArkUI.Lite) supports router.replace(), NOT router.push()!
+      router.replace({ uri: uri });
+    } catch (e) {
+      self.navigating = false;
+      self.tapHint = 'Halaman gagal dibuka';
+    }
+  },
   onStartNav: function () {
-    router.push({ uri: 'pages/nav/nav' });
+    this.go('pages/nav/nav', 'Membuka navigasi...');
   },
   onOpenRoutes: function () {
-    router.push({ uri: 'pages/routes/routes' });
+    this.go('pages/routes/routes', 'Membuka rute...');
   },
   onOpenSync: function () {
-    router.push({ uri: 'pages/sync/sync' });
+    this.go('pages/sync/sync', 'Membuka sinkronisasi...');
   },
   onOpenSettings: function () {
-    router.push({ uri: 'pages/settings/settings' });
+    this.go('pages/settings/settings', 'Membuka pengaturan...');
   }
 };

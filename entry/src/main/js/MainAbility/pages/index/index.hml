@@ -17,5 +17,6 @@
     </div>
 
     <text class="btn-ghost" onclick="onOpenSettings">SETTINGS</text>
+    <text class="tap-hint" show="{{ hasHint }}">{{ tapHint }}</text>
   </div>
 </stack>

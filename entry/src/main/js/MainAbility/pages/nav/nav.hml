@@ -1,31 +1,31 @@
 <stack class="root">
   <!-- LIVE NAVIGATION MAP -->
-  <canvas ref="navCanvas" class="nav-canvas" show="{{ view === 'MAP' }}" style="width: 408px; height: 480px;"></canvas>
+  <canvas ref="navCanvas" class="nav-canvas" show="{{ showMap }}" style="width: 408px; height: 480px;"></canvas>
 
-  <div class="turn-bar" show="{{ view === 'MAP' }}">
+  <div class="turn-bar" show="{{ showMap }}">
     <text class="turn-dir">{{ turnDir }}</text>
     <text class="turn-dist">{{ turnDist }}</text>
   </div>
 
-  <text class="north-lbl" show="{{ view === 'MAP' }}">N</text>
-  <text class="gps-chip" show="{{ view === 'MAP' && gpsAlert }}" style="color: {{ gpsColor }};">{{ gpsText }}</text>
+  <text class="north-lbl" show="{{ showMap }}">N</text>
+  <text class="gps-chip" show="{{ showGpsChip }}" style="color: {{ gpsColor }};">{{ gpsText }}</text>
 
-  <div class="bottom-bar" show="{{ view === 'MAP' }}" onclick="onOpenControls">
+  <div class="bottom-bar" show="{{ showMap }}" onclick="onOpenControls">
     <text class="rem-txt">{{ remText }}</text>
     <text class="ctrl-hint">TAP MENU</text>
   </div>
 
   <!-- SESSION CONTROLS OVERLAY -->
-  <div class="ov-root" show="{{ view === 'CTRL' }}">
-    <text class="ov-title">{{ paused ? 'PAUSED' : 'SESSION' }}</text>
+  <div class="ov-root" show="{{ showCtrl }}">
+    <text class="ov-title">{{ ctrlTitle }}</text>
     <text class="ov-sub">{{ remText }}</text>
-    <text class="btn-pri" onclick="onTogglePause">{{ paused ? 'RESUME' : 'PAUSE' }}</text>
+    <text class="btn-pri" onclick="onTogglePause">{{ pauseLabel }}</text>
     <text class="btn-del" onclick="onAskFinish">FINISH</text>
     <text class="btn-sec" onclick="onResumeMap">BACK TO MAP</text>
   </div>
 
   <!-- FINISH CONFIRM -->
-  <div class="ov-root" show="{{ view === 'CONFIRM' }}">
+  <div class="ov-root" show="{{ showConfirm }}">
     <text class="ov-title">FINISH RUN?</text>
     <text class="ov-sub">{{ remText }}</text>
     <text class="btn-del" onclick="onConfirmFinish">YES, FINISH</text>
@@ -33,7 +33,7 @@
   </div>
 
   <!-- SESSION SUMMARY -->
-  <div class="ov-root" show="{{ view === 'SUMMARY' }}">
+  <div class="ov-root" show="{{ showSummary }}">
     <text class="ov-title">SUMMARY</text>
     <text class="sum-status">{{ sumStatus }}</text>
     <div class="sum-card">

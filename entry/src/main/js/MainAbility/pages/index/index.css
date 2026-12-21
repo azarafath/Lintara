@@ -104,3 +104,12 @@
   font-size: 16px;
   text-align: center;
 }
+
+.tap-hint {
+  width: 340px;
+  height: 22px;
+  font-size: 14px;
+  color: #42E6A4;
+  text-align: center;
+  margin-top: 8px;
+}

@@ -5,7 +5,10 @@ import { DEMO_META, DEMO_ROUTE } from '../../data/trunojoyo_data.js';
 
 export default {
   data: {
-    mode: 'LIST',
+    showList: true,
+    showDetail: false,
+    showConfirm: false,
+    showEmpty: true,
     demoName: DEMO_META.name,
     demoMeta: '1.25 km • 11 turns • Built-in',
     hasSynced: false,
@@ -27,7 +30,7 @@ export default {
     kv.get({
       key: 'lintara_transfer_meta',
       success: function (val) {
-        if (!val) { self.hasSynced = false; self.syncedObj = null; return; }
+        if (!val) { self.hasSynced = false; self.showEmpty = true; self.syncedObj = null; return; }
         try {
           var m = JSON.parse(val);
           if (m && m.size && m.crc32) {
@@ -35,12 +38,14 @@ export default {
             self.syncName = m.name || m.id || 'Synced Route';
             self.syncMeta = m.size + ' B • CRC ' + m.crc32 + ' • Offline';
             self.hasSynced = true;
+            self.showEmpty = false;
           }
         } catch (e) {
           self.hasSynced = false;
+          self.showEmpty = true;
         }
       },
-      fail: function () { self.hasSynced = false; }
+      fail: function () { self.hasSynced = false; self.showEmpty = true; }
     });
   },
   drawPreview: function () {
@@ -77,12 +82,17 @@ export default {
       ctx.stroke();
     }, 80);
   },
+  setMode: function (m) {
+    this.showList = (m === 'LIST');
+    this.showDetail = (m === 'DETAIL');
+    this.showConfirm = (m === 'CONFIRM');
+  },
   onOpenDemo: function () {
     this.selected = 'demo';
     this.detName = DEMO_META.name;
     this.detMeta = (DEMO_META.distM / 1000).toFixed(2) + ' km • ' + DEMO_META.turns + ' turns • Offline';
     this.detDeletable = false;
-    this.mode = 'DETAIL';
+    this.setMode('DETAIL');
     this.drawPreview();
   },
   onOpenSynced: function () {
@@ -91,7 +101,7 @@ export default {
     this.detName = this.syncName;
     this.detMeta = this.syncMeta;
     this.detDeletable = true;
-    this.mode = 'DETAIL';
+    this.setMode('DETAIL');
     this.drawPreview();
   },
   onStartSelected: function () {
@@ -101,26 +111,27 @@ export default {
         value: JSON.stringify({ id: DEMO_META.id, name: this.detName, distM: DEMO_META.distM })
       });
     } catch (e) {}
-    router.push({ uri: 'pages/nav/nav' });
+    try { router.replace({ uri: 'pages/nav/nav' }); } catch (e2) {}
   },
   onAskDelete: function () {
-    this.mode = 'CONFIRM';
+    this.setMode('CONFIRM');
   },
   onCancelDelete: function () {
-    this.mode = 'DETAIL';
+    this.setMode('DETAIL');
   },
   onConfirmDelete: function () {
     try { kv.delete({ key: 'lintara_transfer_meta' }); } catch (e) {}
     try { file.delete({ uri: 'internal://app/lintara_transfer_test.bin' }); } catch (e) {}
     this.hasSynced = false;
+    this.showEmpty = true;
     this.syncedObj = null;
-    this.mode = 'LIST';
+    this.setMode('LIST');
   },
   onBackList: function () {
-    this.mode = 'LIST';
+    this.setMode('LIST');
   },
   onBackHome: function () {
-    router.back();
+    try { router.replace({ uri: 'pages/index/index' }); } catch (e) {}
   }
 };
 

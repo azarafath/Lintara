@@ -42,7 +42,7 @@ export default {
     try { kv.set({ key: 'lintara_set_vibe', value: this.vibe }); } catch (e) {}
   },
   onBack: function () {
-    router.back();
+    try { router.replace({ uri: 'pages/index/index' }); } catch (e) {}
   }
 };
 
