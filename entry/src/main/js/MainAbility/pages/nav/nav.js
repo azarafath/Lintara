@@ -3,6 +3,7 @@ import geolocation from '@system.geolocation';
 import file from '@system.file';
 import kv from '@system.storage';
 import vibrator from '@system.vibrator';
+import brightness from '@system.brightness';
 import { DEMO_META, DEMO_ROUTE, DEMO_SEGS, DEMO_TURNS } from '../../data/trunojoyo_data.js';
 
 var EARTH_R = 6371000;
@@ -102,8 +103,9 @@ export default {
     kv.get({ key: 'lintara_set_unit', success: function (v) { if (v === 'IMP' || v === 'MET') { s.unit = v; } } });
     kv.get({ key: 'lintara_set_recenter', success: function (v) { if (v === 'OFF') { s.autoR = false; } } });
     this.loadRoute();
+    try { brightness.setKeepScreenOn({ keepScreenOn: true }); } catch (e) {}
   },
-  onDestroy: function () { this.stopGps(); this.stopSim(); },
+  onDestroy: function () { this.stopGps(); this.stopSim(); try { brightness.setKeepScreenOn({ keepScreenOn: false }); } catch (e) {} },
   loadRoute: function () {
     var s = this;
     kv.get({
@@ -278,5 +280,5 @@ export default {
     this.sumPace = (dm >= 20 && m > 0) ? fmtT(m / (dm / 1000)) + (this.unit === 'IMP' ? '/mi' : '/km') : '--';
     this.showConfirm = false; this.showCanvas = false; this.showSummary = true;
   },
-  onExitHome: function () { this.stopGps(); this.stopSim(); try { router.replace({ uri: 'pages/index/index' }); } catch (e) {} }
+  onExitHome: function () { this.stopGps(); this.stopSim(); try { brightness.setKeepScreenOn({ keepScreenOn: false }); } catch (e) {} try { router.replace({ uri: 'pages/index/index' }); } catch (e2) {} }
 };
