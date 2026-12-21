@@ -65,6 +65,7 @@ export default {
     this.traveledM = 0; this.nearestIdx = 0; this.curTurnCode = 0; this.turnProg = 0; this.lastAl = -1;
     this.hdg = Math.PI / 2; this.offX = 0; this.offY = 0; this.isOff = false; this.offAt = 0;
     this.simDistM = 0; this.simTimer = null; this.gpsActive = false; this.destroyed = false;
+    this.lastDrawX = -9999; this.lastDrawY = -9999; this.lastDrawH = -99; this.lastDrawT = -1;
     this.ctx = null; this.startTs = Date.now(); this.pausedMs = 0; this.pauseStart = 0;
     var s = this;
     kv.get({ key: 'lintara_set_detail', success: function (v) { if (v) { s.detail = v; } } });
@@ -143,8 +144,8 @@ export default {
             s.lastX = lx; s.lastY = ly;
           }
           s.cx = lx; s.cy = ly;
-          if (s.mode === 'GPS') { s.update(lx, ly); if (s.showGuidance) { s.drawNav(); } }
-          else if (s.showExplore) { s.drawNav(); }
+          if (s.mode === 'GPS') { s.update(lx, ly); if (s.showGuidance) { s.maybeDraw(false); } }
+          else if (s.showExplore) { s.maybeDraw(false); }
         }
       });
     } catch (e) { this.gpsActive = false; }
@@ -159,6 +160,16 @@ export default {
   },
   stopSim: function () { if (this.simTimer !== null) { clearTimeout(this.simTimer); this.simTimer = null; } },
   // Cooperative setTimeout (NEVER overlaps frames or floods JerryScript GC!)
+  maybeDraw: function (force) {
+    var dx = this.cx - this.lastDrawX, dy = this.cy - this.lastDrawY;
+    var dh = Math.abs(this.hdg - this.lastDrawH);
+    if (dh > Math.PI) { dh = 2 * Math.PI - dh; }
+    // Firmware Canvas 2D command buffer leaks after ~16-20 full redraws:
+    // update HML text every tick, redraw Canvas only on meaningful move/turn/zoom!
+    if (!force && (dx * dx + dy * dy) < 1225 && dh < 0.35 && this.curTurnCode === this.lastDrawT) { return; }
+    this.lastDrawX = this.cx; this.lastDrawY = this.cy; this.lastDrawH = this.hdg; this.lastDrawT = this.curTurnCode;
+    try { this.drawNav(); } catch (e) {}
+  },
   stepSim: function () {
     if (this.destroyed || this.mode !== 'SIM') { return; }
     var s = this;
@@ -177,10 +188,10 @@ export default {
       if (this.simDistM >= this.totalDistM && r.length >= 3) { px = r[r.length - 3]; py = r[r.length - 2]; }
       this.cx = px; this.cy = py; this.lastX = px; this.lastY = py;
       this.update(px, py);
-      try { this.drawNav(); } catch (e) {}
-      if (this.simDistM >= this.totalDistM) { return; }
+      this.maybeDraw(false);
+      if (this.simDistM >= this.totalDistM) { this.maybeDraw(true); return; }
     }
-    this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 2500);
+    this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 1500);
   },
   update: function (px, py) {
     var r = this.routeArr, bi = this.nearestIdx, bd = 999999, i;
@@ -321,10 +332,10 @@ export default {
   },
   onSwitchToSim: function () { this.startSim(); },
   onCycleSpeed: function () { this.speedIdx = (this.speedIdx + 1) % SPEEDS.length; this.simBadgeText = 'SIM ' + SPEEDS[this.speedIdx] + 'x'; },
-  onZoomIn: function () { if (this.scaleIdx < SCALES.length - 1) { this.scaleIdx += 1; this.drawNav(); } },
-  onZoomOut: function () { if (this.scaleIdx > 0) { this.scaleIdx -= 1; this.drawNav(); } },
+  onZoomIn: function () { if (this.scaleIdx < SCALES.length - 1) { this.scaleIdx += 1; this.maybeDraw(true); } },
+  onZoomOut: function () { if (this.scaleIdx > 0) { this.scaleIdx -= 1; this.maybeDraw(true); } },
   onOpenControls: function () { this.showGuidance = false; this.showExplore = false; this.showSimBadge = false; this.showCtrl = true; },
-  onResumeMap: function () { this.showCtrl = false; this.showExplore = (this.mode === 'MAP'); this.showGuidance = (this.mode !== 'MAP'); this.showSimBadge = (this.mode === 'SIM'); var s = this; setTimeout(function () { if (!s.destroyed) { s.ctx = null; s.drawNav(); } }, 60); },
+  onResumeMap: function () { this.showCtrl = false; this.showExplore = (this.mode === 'MAP'); this.showGuidance = (this.mode !== 'MAP'); this.showSimBadge = (this.mode === 'SIM'); var s = this; setTimeout(function () { if (!s.destroyed) { s.maybeDraw(true); } }, 80); },
   onTogglePause: function () {
     this.paused = !this.paused; this.ctrlTitle = this.paused ? 'Paused' : 'Session'; this.pauseLabel = this.paused ? 'Resume' : 'Pause';
     if (this.paused) { this.pauseStart = Date.now(); } else { this.pausedMs += Date.now() - this.pauseStart; }
