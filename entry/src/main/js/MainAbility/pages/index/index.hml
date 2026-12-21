@@ -1,0 +1,14 @@
+<stack class="root">
+  <canvas ref="mapCanvas" class="map-canvas" style="width: {{ canvasW }}px; height: {{ canvasH }}px;"></canvas>
+
+  <div class="turn-header" style="left: {{ turnLeft }}px; top: {{ turnTop }}px; width: {{ turnWidth }}px;">
+    <text class="turn-dist">220</text>
+    <text class="turn-unit">m</text>
+  </div>
+
+  <text class="north-label" style="left: {{ northLeft }}px; top: {{ northTop }}px;">N</text>
+
+  <div class="bottom-bar" style="left: {{ bottomLeft }}px; top: {{ bottomTop }}px; width: {{ bottomWidth }}px;">
+    <text class="remaining-text">Sisa 1,1 km</text>
+  </div>
+</stack>

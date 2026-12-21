@@ -1,0 +1,8 @@
+{
+  "modelVersion": "6.1.1",
+  "description": "Lintara offline navigation for Huawei Lite Wearable devices (0.1.0-alpha)",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.21"
+  }
+}

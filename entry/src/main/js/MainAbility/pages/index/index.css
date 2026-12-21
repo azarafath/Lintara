@@ -1,0 +1,50 @@
+.root {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+}
+
+.turn-header {
+  height: 54px;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.turn-dist {
+  font-size: 44px;
+  color: #FFFFFF;
+}
+
+.turn-unit {
+  font-size: 26px;
+  color: #A8AFB8;
+  margin-left: 6px;
+  margin-bottom: 4px;
+}
+
+.north-label {
+  width: 24px;
+  height: 20px;
+  font-size: 16px;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.bottom-bar {
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.remaining-text {
+  font-size: 28px;
+  color: #FFFFFF;
+  text-align: center;
+}

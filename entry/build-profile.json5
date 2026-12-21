@@ -1,0 +1,10 @@
+{
+  "apiType": "faMode",
+  "targets": [
+    {
+      "name": "default",
+      "runtimeOS": "HarmonyOS"
+    }
+  ]
+}
+

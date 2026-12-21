@@ -1,0 +1,43 @@
+# Signing credentials, certificates, and provisioning profiles
+*.p12
+*.pfx
+*.cer
+*.p7b
+*.jks
+*.keystore
+*.key
+*.pem
+*signing*
+*credential*
+
+# Local environment and sensitive root build profile
+.env
+.env.*
+local.properties
+/build-profile.json5
+
+# Generated build outputs and caches
+build/
+entry/build/
+.hvigor/
+oh_modules/
+node_modules/
+.preview/
+exports/
+*.hap
+*.bin
+*.app
+
+# IDE user-specific files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Personal GPS tracks & temporary logs
+*.gpx
+*.tcx
+*.fit
+*.log
+*.tmp
