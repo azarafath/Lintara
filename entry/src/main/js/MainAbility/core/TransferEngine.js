@@ -1,6 +1,7 @@
 // Cooperative ES5 Cloud-to-Watch Transfer Engine (Phase 1.5B.2).
 // Single active transfer, single network request in flight, single fs op in flight.
 import fetch from '@system.fetch';
+import storageKv from '@system.storage';
 import { TRANSFER_CONFIG } from './TransferConfig.js';
 import { decodeBase64 } from './Base64Decoder.js';
 import { crc32BytesHex, crc32Finalize, crc32Hex, crc32Init, crc32Update } from './CRC32.js';
@@ -24,10 +25,27 @@ function validateManifest(m, maxSize) {
   return null;
 }
 
+function joinUrl(base, path) {
+  var b = base || '';
+  while (b.length > 0 && b.charAt(b.length - 1) === '/') {
+    b = b.slice(0, b.length - 1);
+  }
+  var p = path || '';
+  if (p.length > 0 && p.charAt(0) !== '/') {
+    p = '/' + p;
+  }
+  return b + p;
+}
+
 function pad4(n) {
   var s = '' + n;
   while (s.length < 4) { s = '0' + s; }
   return s;
+}
+
+function trimStr(s) {
+  if (typeof s !== 'string') { return ''; }
+  return s.replace(/^\s+|\s+$/g, '');
 }
 
 export function createTransferEngine(onUpdate) {
@@ -59,6 +77,35 @@ export function createTransferEngine(onUpdate) {
     if (state.netTimer !== null) {
       clearTimeout(state.netTimer);
       state.netTimer = null;
+    }
+  }
+
+  function saveMeta(id, size, crc) {
+    if (!storageKv || typeof storageKv.set !== 'function') { return; }
+    try {
+      storageKv.set({
+        key: TRANSFER_CONFIG.META_KEY,
+        value: JSON.stringify({ id: id, size: size, crc32: crc })
+      });
+    } catch (e) {}
+  }
+
+  function loadMeta(cb) {
+    if (!storageKv || typeof storageKv.get !== 'function') {
+      cb(null);
+      return;
+    }
+    try {
+      storageKv.get({
+        key: TRANSFER_CONFIG.META_KEY,
+        success: function (val) {
+          if (typeof val !== 'string' || val.length === 0) { cb(null); return; }
+          try { cb(JSON.parse(val)); } catch (pe) { cb(null); }
+        },
+        fail: function () { cb(null); }
+      });
+    } catch (e) {
+      cb(null);
     }
   }
 
@@ -192,7 +239,7 @@ export function createTransferEngine(onUpdate) {
       throughput: '--'
     });
 
-    var manifestUrl = baseUrl + '/manifests/' + pkgId + '.json';
+    var manifestUrl = joinUrl(baseUrl, '/manifests/' + pkgId + '.json');
     httpGet(myOpId, manifestUrl, 'json', function (res) {
       netMs += (res.ms || 0);
       lastOp = 'MANIFEST';
@@ -253,15 +300,18 @@ export function createTransferEngine(onUpdate) {
                 var bps = Math.round((manifest.size * 1000) / totalMs);
                 clearTimers();
                 state.busy = false;
-                state.lastValidSize = manifest.size;
-                state.lastValidCrc = vRes.crc;
+                if (pOk) {
+                  state.lastValidSize = manifest.size;
+                  state.lastValidCrc = vRes.crc;
+                  saveMeta(manifest.id, manifest.size, vRes.crc);
+                }
                 emit({
-                  status: 'COMPLETE',
-                  statusColor: '#42E6A4',
+                  status: pOk ? 'COMPLETE' : 'PROMOTE_FAIL',
+                  statusColor: pOk ? '#42E6A4' : '#FFB547',
                   chunk: manifest.count + '/' + manifest.count,
                   received: receivedB + ' B',
                   stored: vRes.actualSize + ' B',
-                  verify: pOk ? 'PASS' : 'PASS (TEMP)',
+                  verify: pOk ? 'PASS' : 'TEMP PASS',
                   actCrc: vRes.crc,
                   time: totalMs + ' ms',
                   netMs: netMs + 'ms',
@@ -279,7 +329,7 @@ export function createTransferEngine(onUpdate) {
           return;
         }
 
-        var chunkUrl = baseUrl + '/payloads/' + manifest.id + '/' + pad4(idx) + '.txt';
+        var chunkUrl = joinUrl(baseUrl, '/payloads/' + manifest.id + '/' + pad4(idx) + '.txt');
         lastOp = 'GET ' + pad4(idx);
         httpGet(myOpId, chunkUrl, 'text', function (cRes) {
           netMs += (cRes.ms || 0);
@@ -326,12 +376,58 @@ export function createTransferEngine(onUpdate) {
             }
             storedB += dec.length;
             idx += 1;
+            emit({
+              chunk: idx + '/' + manifest.count,
+              received: receivedB + ' B',
+              stored: storedB + ' B',
+              retries: '' + retries,
+              lastOp: 'OK ' + pad4(idx - 1)
+            });
             schedule(myOpId, TRANSFER_CONFIG.SCHEDULE_DELAY_MS, processNextChunk);
           });
         });
       }
 
       schedule(myOpId, TRANSFER_CONFIG.SCHEDULE_DELAY_MS, processNextChunk);
+    });
+  }
+
+  function checkHealth() {
+    if (state.busy || state.destroyed) {
+      return;
+    }
+    clearTimers();
+    state.busy = true;
+    state.cancelled = false;
+    state.opId += 1;
+    var myOpId = state.opId;
+    var url = joinUrl(TRANSFER_CONFIG.BASE_URL, '/health.txt');
+    emit({
+      status: 'HEALTH CHECK',
+      statusColor: '#FFB547',
+      http: '--',
+      received: '0 B',
+      verify: '--',
+      time: '0 ms',
+      err: '-',
+      lastOp: 'HEALTH'
+    });
+    httpGet(myOpId, url, 'text', function (res) {
+      if (myOpId !== state.opId || state.destroyed) { return; }
+      state.busy = false;
+      var raw = (typeof res.data === 'string') ? res.data : '';
+      var trimmed = trimStr(raw);
+      var match = res.ok && trimmed === 'LINTARA_OK';
+      emit({
+        status: match ? 'HEALTH OK' : 'HEALTH FAIL',
+        statusColor: match ? '#42E6A4' : '#FF5252',
+        http: res.http ? '' + res.http : '--',
+        received: raw.length + ' B',
+        verify: match ? 'MATCH' : 'MISMATCH',
+        time: (res.ms || 0) + ' ms',
+        err: res.ok ? (match ? '-' : 'BAD_BODY') : res.err,
+        lastOp: 'HEALTH'
+      });
     });
   }
 
@@ -344,7 +440,7 @@ export function createTransferEngine(onUpdate) {
     state.cancelled = false;
     state.opId += 1;
     var myOpId = state.opId;
-    var url = TRANSFER_CONFIG.BASE_URL + '/probes/probe_' + sizeBytes + '.txt';
+    var url = joinUrl(TRANSFER_CONFIG.BASE_URL, '/probes/probe_' + sizeBytes + '.txt');
     emit({ status: 'PROBING ' + sizeBytes + 'B', statusColor: '#FFB547', err: '-', lastOp: 'PROBE' });
     httpGet(myOpId, url, 'text', function (res) {
       if (myOpId !== state.opId || state.destroyed) { return; }
@@ -372,44 +468,65 @@ export function createTransferEngine(onUpdate) {
     state.cancelled = false;
     state.opId += 1;
     var myOpId = state.opId;
-    var expSize = state.lastValidSize || (state.manifest ? state.manifest.size : 0);
-    var expCrc = (state.lastValidCrc !== '-') ? state.lastValidCrc : (state.manifest ? state.manifest.crc32 : '');
-    if (expSize <= 0) {
-      storage.getFileSize(TRANSFER_CONFIG.FINAL_URI, function (sz, gErr) {
-        state.busy = false;
-        emit({
-          status: sz > 0 ? 'FOUND ' + sz + 'B' : 'NO FILE',
-          statusColor: sz > 0 ? '#42E6A4' : '#FFB547',
-          stored: sz > 0 ? sz + ' B' : '0 B',
-          err: sz > 0 ? '-' : gErr
+
+    function runVerify(expSize, expCrc) {
+      if (myOpId !== state.opId || state.destroyed) { return; }
+      if (expSize <= 0) {
+        storage.getFileSize(TRANSFER_CONFIG.FINAL_URI, function (sz, gErr) {
+          if (myOpId !== state.opId || state.destroyed) { return; }
+          state.busy = false;
+          emit({
+            status: sz > 0 ? 'NO META ' + sz + 'B' : 'NO FILE',
+            statusColor: '#FFB547',
+            stored: sz > 0 ? sz + ' B' : '0 B',
+            verify: sz > 0 ? 'UNVERIFIED' : '--',
+            err: sz > 0 ? 'NO_META' : gErr,
+            lastOp: 'VERIFY_OFFLINE'
+          });
         });
-      });
+        return;
+      }
+      var vt0 = Date.now();
+      emit({ status: 'VERIFYING...', statusColor: '#FFB547', expCrc: expCrc || '-', lastOp: 'VERIFY_OFFLINE' });
+      storage.verifyFileCrc(
+        TRANSFER_CONFIG.FINAL_URI,
+        expSize,
+        expCrc,
+        function () { return myOpId !== state.opId || state.destroyed || state.cancelled; },
+        function (vRes) {
+          if (myOpId !== state.opId || state.destroyed) { return; }
+          state.busy = false;
+          emit({
+            status: vRes.ok ? 'OFFLINE PASS' : 'VERIFY FAIL',
+            statusColor: vRes.ok ? '#42E6A4' : '#FF5252',
+            stored: vRes.actualSize >= 0 ? vRes.actualSize + ' B' : '0 B',
+            verify: vRes.ok ? 'PASS' : 'FAIL',
+            expCrc: expCrc || '-',
+            actCrc: vRes.crc,
+            verMs: (Date.now() - vt0) + 'ms',
+            err: vRes.error
+          });
+        }
+      );
+    }
+
+    if (state.lastValidSize > 0 && state.lastValidCrc !== '-') {
+      runVerify(state.lastValidSize, state.lastValidCrc);
       return;
     }
-    var vt0 = Date.now();
-    emit({ status: 'VERIFYING...', statusColor: '#FFB547', lastOp: 'VERIFY_OFFLINE' });
-    storage.verifyFileCrc(
-      TRANSFER_CONFIG.FINAL_URI,
-      expSize,
-      expCrc,
-      function () { return myOpId !== state.opId || state.destroyed || state.cancelled; },
-      function (vRes) {
-        if (myOpId !== state.opId || state.destroyed) { return; }
-        state.busy = false;
-        emit({
-          status: vRes.ok ? 'OFFLINE PASS' : 'VERIFY FAIL',
-          statusColor: vRes.ok ? '#42E6A4' : '#FF5252',
-          stored: vRes.actualSize >= 0 ? vRes.actualSize + ' B' : '0 B',
-          verify: vRes.ok ? 'PASS' : 'FAIL',
-          actCrc: vRes.crc,
-          verMs: (Date.now() - vt0) + 'ms',
-          err: vRes.error
-        });
+    loadMeta(function (meta) {
+      if (meta && typeof meta.size === 'number' && meta.size > 0 && typeof meta.crc32 === 'string') {
+        state.lastValidSize = meta.size;
+        state.lastValidCrc = meta.crc32;
+        runVerify(meta.size, meta.crc32);
+      } else {
+        runVerify(0, '');
       }
-    );
+    });
   }
 
   return {
+    health: checkHealth,
     start: startTransfer,
     probe: probeHttpSize,
     verifyOffline: verifyStoredOffline,
@@ -429,3 +546,4 @@ export function createTransferEngine(onUpdate) {
     }
   };
 }
+

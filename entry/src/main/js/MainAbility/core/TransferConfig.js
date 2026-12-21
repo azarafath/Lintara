@@ -1,9 +1,8 @@
 // Configurable settings for Lintara Phase 1.5B.2 Cloud-to-Watch Transfer Engine.
-// UPDATE BASE_URL after deploying tools/transfer-test-server/public/ to HTTPS hosting (e.g. Netlify).
-// Do NOT fabricate a deployment URL.
+// Confirmed live custom domain deployed by project owner (no trailing slash).
 
 export var TRANSFER_CONFIG = {
-  BASE_URL: 'https://YOUR-NETLIFY-SITE.netlify.app',
+  BASE_URL: 'https://lintara.azf.my.id',
   NET_TIMEOUT_MS: 15000,
   FS_TIMEOUT_MS: 5000,
   SCHEDULE_DELAY_MS: 50,
@@ -12,7 +11,8 @@ export var TRANSFER_CONFIG = {
   MAX_FILE_SIZE: 65536,
   FS_CHUNK_SIZE: 4096,
   TEMP_URI: 'internal://app/lintara_transfer_test.part',
-  FINAL_URI: 'internal://app/lintara_transfer_test.bin'
+  FINAL_URI: 'internal://app/lintara_transfer_test.bin',
+  META_KEY: 'lintara_transfer_meta'
 };
 
 export var TRANSFER_SIZES = [
@@ -33,3 +33,4 @@ export var TRANSFER_PROFILES = [
 ];
 
 export var HTTP_PROBE_SIZES = [256, 512, 1024, 2048, 4096, 8192];
+

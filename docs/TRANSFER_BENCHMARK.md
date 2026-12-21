@@ -1,6 +1,6 @@
 # Lintara — Transfer Benchmark Matrix (Phase 1.5B.2)
 
-> **All physical HTTP payload & transfer benchmark values are PENDING until a public HTTPS URL is configured and tested on Watch Fit 4 Pro.**
+> **All physical HTTP payload & transfer benchmark values on Watch Fit 4 Pro are PENDING physical execution using `Lintara_0.1.0_Phase1_5B2_LiveTransfer.hap` against `https://lintara.azf.my.id`.**
 
 ## Confirmed Host-Side Validation
 - `generate_payloads.py`: **30 package manifests** (`1K/4K/8K/16K/32K/64K` × `S/M/L/XL/XXL`), **6 HTTP probes** (`256 B`–`8192 B`), **6 negative fixtures**.
@@ -26,3 +26,4 @@
 | `16 KB` | `S`–`XL` | Pending | - | - | - | - | - |
 | `32 KB` | `S`–`XL` | Pending | - | - | - | - | - |
 | `64 KB` | `S`–`XL` | Pending | - | - | - | - | - |
+

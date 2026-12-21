@@ -36,4 +36,7 @@ Static HTTPS Server -> manifest.json -> Base64 chunks (0000.txt..NNNN.txt)
 - **CRC32** (IEEE 802.3, matching Python `zlib.crc32`) detects accidental corruption — **not** authentication.
 - Validates `v === 1`, `encoding === "base64"`, `format === "int16le"`, `0 < size <= 65536`, `count === ceil(size/chunkSize)`, strict Base64 alphabet & padding, per-chunk CRC32, stream CRC32, and full storage read-back CRC32.
 - Only promotes `internal://app/lintara_transfer_test.part` → `internal://app/lintara_transfer_test.bin` **after** full storage verification passes.
-- Does **not** assume `file.move` is atomic.
+- Does **not** assume `file.move` is atomic; if promotion fails, status reports `PROMOTE_FAIL`, `FINAL_URI` is left untouched, and persisted metadata is **not** updated.
+- Persists lightweight integrity metadata (`{ id, size, crc32 }`) in `@system.storage` under key `lintara_transfer_meta` **only** after successful promotion, enabling true post-restart offline CRC32 verification.
+- All endpoint paths are joined via `joinUrl()` against `https://lintara.azf.my.id` (no trailing slash).
+
