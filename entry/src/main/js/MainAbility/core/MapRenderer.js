@@ -56,68 +56,73 @@ function drawPolyline(ctx, points, scaleX, scaleY, color, width) {
 function drawPositionMarker(ctx, px, py, scale) {
   var x = Math.round(px);
   var y = Math.round(py);
-  var topY = Math.round(y - 16 * scale);
-  var sideX = Math.round(11 * scale);
-  var baseY = Math.round(y + 11 * scale);
-  var notchY = Math.round(y + 5 * scale);
+  var topY = Math.round(y - 19 * scale);
+  var sideX = Math.round(15 * scale);
+  var baseY = Math.round(y + 17 * scale);
+  var notchY = Math.round(y + 8 * scale);
 
-  // Subtle black outer cutout using fill before white arrow for crisp contrast on blue route
-  ctx.fillStyle = TOKENS.BG;
+  // Contrasting black outline stroke for readability over bright blue route
+  ctx.strokeStyle = TOKENS.BG;
+  ctx.lineWidth = Math.max(8, Math.round(10 * scale));
   ctx.beginPath();
-  ctx.moveTo(x, topY - 4);
-  ctx.lineTo(x + sideX + 4, baseY + 4);
-  ctx.lineTo(x, notchY + 3);
-  ctx.lineTo(x - sideX - 4, baseY + 4);
-  ctx.closePath();
-  ctx.fill();
-
-  // Crisp upward white directional triangle
-  ctx.fillStyle = TOKENS.POSITION;
-  ctx.beginPath();
-  ctx.moveTo(x, topY);
+  ctx.moveTo(x - sideX, baseY);
+  ctx.lineTo(x, topY);
   ctx.lineTo(x + sideX, baseY);
   ctx.lineTo(x, notchY);
   ctx.lineTo(x - sideX, baseY);
-  ctx.closePath();
-  ctx.fill();
+  ctx.stroke();
+
+  // Stroke-based white upward navigation chevron (~30-34 px wide, ~36-40 px high)
+  ctx.strokeStyle = TOKENS.POSITION;
+  ctx.lineWidth = Math.max(4, Math.round(5 * scale));
+  ctx.beginPath();
+  ctx.moveTo(x - sideX, baseY);
+  ctx.lineTo(x, topY);
+  ctx.lineTo(x + sideX, baseY);
+  ctx.lineTo(x, notchY);
+  ctx.lineTo(x - sideX, baseY);
+  ctx.stroke();
 }
 
 function drawNorthPointer(ctx, px, py, scale) {
   var x = Math.round(px);
   var y = Math.round(py);
-  var h = Math.round(10 * scale);
-  var w = Math.round(6 * scale);
+  var topY = Math.round(y - 11 * scale);
+  var baseY = Math.round(y + 4 * scale);
+  var halfW = Math.round(7 * scale);
 
-  ctx.fillStyle = TOKENS.NORTH_ACCENT;
+  // Stroke-based red north pointer
+  ctx.strokeStyle = TOKENS.NORTH_ACCENT;
+  ctx.lineWidth = Math.max(2, Math.round(3 * scale));
   ctx.beginPath();
-  ctx.moveTo(x, y - h);
-  ctx.lineTo(x + w, y + 2);
-  ctx.lineTo(x - w, y + 2);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(x - halfW, baseY);
+  ctx.lineTo(x, topY);
+  ctx.lineTo(x + halfW, baseY);
+  ctx.stroke();
 }
 
 function drawLeftTurnArrow(ctx, cx, cy, scale) {
   var x = Math.round(cx);
   var y = Math.round(cy);
+  var sw = Math.max(5, Math.round(7 * scale));
 
-  // Vertical shaft turning left (stroke)
+  // Stroke-based vertical shaft turning left
   ctx.strokeStyle = TOKENS.PRIMARY_TEXT;
-  ctx.lineWidth = Math.max(4, Math.round(7 * scale));
+  ctx.lineWidth = sw;
   ctx.beginPath();
-  ctx.moveTo(Math.round(x + 12 * scale), Math.round(y + 20 * scale));
-  ctx.lineTo(Math.round(x + 12 * scale), Math.round(y - 6 * scale));
-  ctx.lineTo(Math.round(x - 10 * scale), Math.round(y - 6 * scale));
+  ctx.moveTo(Math.round(x + 14 * scale), Math.round(y + 22 * scale));
+  ctx.lineTo(Math.round(x + 14 * scale), Math.round(y - 6 * scale));
+  ctx.lineTo(Math.round(x - 18 * scale), Math.round(y - 6 * scale));
   ctx.stroke();
 
-  // Left-pointing triangular arrowhead (fill)
-  ctx.fillStyle = TOKENS.PRIMARY_TEXT;
+  // Explicit diagonal stroke-based left arrowhead (no fill() dependency)
+  ctx.strokeStyle = TOKENS.PRIMARY_TEXT;
+  ctx.lineWidth = sw;
   ctx.beginPath();
-  ctx.moveTo(Math.round(x - 22 * scale), Math.round(y - 6 * scale));
-  ctx.lineTo(Math.round(x - 5 * scale), Math.round(y - 19 * scale));
-  ctx.lineTo(Math.round(x - 5 * scale), Math.round(y + 7 * scale));
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(Math.round(x - 4 * scale), Math.round(y - 20 * scale));
+  ctx.lineTo(Math.round(x - 18 * scale), Math.round(y - 6 * scale));
+  ctx.lineTo(Math.round(x - 4 * scale), Math.round(y + 8 * scale));
+  ctx.stroke();
 }
 
 export function renderStaticMap(ctx, width, height, mapData) {

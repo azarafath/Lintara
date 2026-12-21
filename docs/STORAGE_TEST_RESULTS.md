@@ -1,25 +1,28 @@
-# Lintara — Phase 1.5A Physical Storage Test Results
+# Lintara — Physical Storage Test Results (`0.1.0-alpha`)
 
-> **No physical device tests have been executed yet.** Do NOT populate with simulated or fabricated values.
-> Both HAPs share `bundleName: id.my.azf.jakmaps`, so installing one replaces the other on the watch.
+> **Physical Device**: Huawei Watch Fit 4 Pro
+> Both HAPs share `bundleName: id.my.azf.jakmaps`, so installing one replaces the other.
 
-## Build Deliverables
-| Artifact | Flag | Size (bytes) | Build Result | Warnings |
-|---|---|---|---|---|
-| `exports/Lintara_0.1.0_Phase1_Baseline.hap` | `ENABLE_STORAGE_DIAGNOSTICS = false` | `222,342` | `BUILD SUCCESSFUL` (`33.3 s`) | `0` CSS/JS |
-| `exports/Lintara_0.1.0_Phase1_5A_StorageTest.hap` | `ENABLE_STORAGE_DIAGNOSTICS = true` | `222,343` | `BUILD SUCCESSFUL` (`28.6 s`) | `0` CSS/JS |
-
-> Note: Normal baseline config (`ENABLE_STORAGE_DIAGNOSTICS = false`) was restored immediately after generating `StorageTest.hap`.
-
-## Physical Device Test Table (To Be Filled on Watch Fit 4 Pro)
+## Phase 1.5A — Initial Physical Test Results (Recorded)
 
 | Experiment ID | API | Payload Size | Write Result | Read Result | Data Integrity | Restart Persistence | Error Code | Physical Device Status | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| EXP-A1 | `@system.storage` | `23 B` (`lintara_probe`) | Pending | Pending | Pending | Pending | - | Pending Physical Test | Write, Read, Verify, Restart, Read again, Delete |
-| EXP-B1 | `@system.file` (`writeText`/`readText`) | `1 KB` | Pending | Pending | Pending | Pending | - | Pending Physical Test | `internal://app/lintara_probe.txt` |
-| EXP-C1 | `@system.file` (text) | `2 KB` | Pending | Pending | Pending | Pending | - | Pending Physical Test | Stop if previous size failed |
-| EXP-C2 | `@system.file` (text) | `4 KB` | Pending | Pending | Pending | Pending | - | Pending Physical Test | Stop if previous size failed |
-| EXP-C3 | `@system.file` (text) | `8 KB` | Pending | Pending | Pending | Pending | - | Pending Physical Test | Stop if previous size failed |
-| EXP-C4 | `@system.file` (text) | `16 KB` | Pending | Pending | Pending | Pending | - | Pending Physical Test | Stop if previous size failed |
-| EXP-C5 | `@system.file` (text) | `32 KB` | Pending | Pending | Pending | Pending | - | Pending Physical Test | Do NOT claim max RAM from this |
-| EXP-D1 | `@system.file` (`writeArrayBuffer`/`readArrayBuffer`) | `12 B` (`6 × Int16`) | Pending | Pending | Pending | Pending | - | Pending Physical Test | `internal://app/lintara_probe.bin` |
+| EXP-A1 | `@system.storage` (`KV`) | `23 B` (`lintara_probe`) | OK (prior write) | `OK` | Pending post-restart verify | `RESTART OK` | `-` | **Partial Pass** | Post-restart `Verify` still pending |
+| EXP-D0 | `@system.file` (`BIN`) | `12 B` (`6 × Int16`) | `OK` | `OK 12B` | `MATCH` | `SAME RUN` | `-` | **Pass (Same Run)** | Restart persistence still pending |
+| EXP-B1 | `@system.file` (`FILE`) | `1 KB` (`1024 B`) | OK (prior write) | `OK 1024B` | `MATCH` | `RESTART OK` | `-` | **Physical Pass** | No error |
+| EXP-C5 | `@system.file` (`FILE`) | `32 KB` (`32768 B`) | `OK` | `OK 4096B` (partial) | `MISMATCH` | `SAME RUN` | `-` | **Root Cause Identified** | `readText` omitted `position`/`length` (default 4096 B) |
+
+## Phase 1.5A.1 — Chunked Read & Expanded Binary Tests (Pending Re-Test)
+
+| Experiment ID | API | Target Size | Chunk Size | Actual Size (`file.get`) | Read Result | Chunks | Match | Restart Persistence | Error Code | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| EXP-A1b | `KV` | `23 B` | - | Pending | Pending | - | Pending | Pending | - | Pending Physical Test |
+| EXP-B1b | `FILE` | `1 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |
+| EXP-C0 | `FILE` | `2 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |
+| EXP-C1 | `FILE` | `4 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |
+| EXP-C1b | `FILE` | `4097 B` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending (boundary check) |
+| EXP-C2 | `FILE` | `8 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |
+| EXP-C3 | `FILE` | `16 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |
+| EXP-C4 | `FILE` | `32 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |
+| EXP-C6 | `FILE` | `64 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Optional after 32 KB PASS |
+| EXP-D1..D7 | `BIN` (`Int16`) | `256 B`–`32 KB` | `4 KB` | Pending | Pending | Pending | Pending | Pending | - | Pending Physical Test |

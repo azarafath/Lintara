@@ -43,11 +43,15 @@ export default {
     showNormalNav: true,
     showDiagnostics: false,
     diagPanelW: 348,
+    diagPanelInnerW: 322,
     diagBtnW: 108,
     diagApi: 'KV',
-    diagSize: '23 B',
+    diagTarget: '23 B',
+    diagActual: '-',
+    diagChunkSize: '4 KB',
     diagWrite: '-',
     diagRead: '-',
+    diagChunk: '-',
     diagMatch: '-',
     diagPersist: '-',
     diagError: '-'
@@ -134,6 +138,7 @@ export default {
     this.bottomTop = Math.round(418 * scaleY);
     this.bottomWidth = usableW;
     this.diagPanelW = Math.max(260, w - 60);
+    this.diagPanelInnerW = this.diagPanelW - 26;
     this.diagBtnW = Math.floor((this.diagPanelW - 16) / 3);
   },
 
@@ -172,13 +177,24 @@ export default {
     }
   },
 
-  // --- Development-only storage diagnostic handlers (inactive when flag is false) ---
+  // --- Development-only storage diagnostic handlers ---
   syncDiagLabels: function () {
     if (!this.storageProbe) {
       return;
     }
     this.diagApi = this.storageProbe.getModeName();
-    this.diagSize = this.storageProbe.getCurrentSizeLabel();
+    this.diagTarget = this.storageProbe.getTargetLabel();
+    this.diagChunkSize = this.storageProbe.getChunkLabel();
+  },
+
+  resetDiagStatus: function () {
+    this.diagActual = '-';
+    this.diagWrite = '-';
+    this.diagRead = '-';
+    this.diagChunk = '-';
+    this.diagMatch = '-';
+    this.diagPersist = '-';
+    this.diagError = '-';
   },
 
   onDiagWrite: function () {
@@ -186,11 +202,20 @@ export default {
     if (!this.storageProbe) {
       return;
     }
-    this.diagWrite = '...';
+    this.diagWrite = 'WRITING...';
+    this.diagRead = '-';
+    this.diagMatch = '-';
+    this.diagPersist = '-';
     this.diagError = '-';
     this.storageProbe.write(function (res) {
-      self.diagWrite = res.msg;
-      self.diagError = res.ok ? '-' : res.code;
+      self.diagWrite = res.writeMsg;
+      self.diagActual = res.actual || '-';
+      if (res.chunkText) {
+        self.diagChunk = res.chunkText;
+      }
+      self.diagError = res.code || '-';
+    }, function (prog) {
+      self.diagChunk = prog;
     });
   },
 
@@ -199,25 +224,25 @@ export default {
     if (!this.storageProbe) {
       return;
     }
-    this.diagRead = '...';
+    this.diagRead = 'READING...';
+    this.diagMatch = '-';
     this.diagError = '-';
-    this.storageProbe.read(function (res) {
-      self.diagRead = res.msg;
-      self.diagError = res.ok ? '-' : res.code;
+    this.storageProbe.readAndVerify(function (res) {
+      self.diagRead = res.readMsg;
+      self.diagMatch = res.matchMsg;
+      self.diagActual = res.actual || '-';
+      self.diagChunk = res.chunkText || '-';
+      self.diagError = res.code || '-';
       if (res.ok && res.persisted) {
         self.diagPersist = 'RESTART OK';
       } else if (res.ok) {
         self.diagPersist = 'SAME RUN';
+      } else if (res.persisted) {
+        self.diagPersist = 'RESTART FAIL';
       }
+    }, function (prog) {
+      self.diagChunk = prog;
     });
-  },
-
-  onDiagVerify: function () {
-    if (!this.storageProbe) {
-      return;
-    }
-    var res = this.storageProbe.verify();
-    this.diagMatch = res.msg;
   },
 
   onDiagDelete: function () {
@@ -225,13 +250,11 @@ export default {
     if (!this.storageProbe) {
       return;
     }
-    this.diagWrite = '...';
+    this.diagWrite = 'DEL...';
     this.storageProbe.remove(function (res) {
-      self.diagWrite = res.ok ? 'DELETED' : 'FAIL';
-      self.diagRead = '-';
-      self.diagMatch = '-';
-      self.diagPersist = '-';
-      self.diagError = res.ok ? '-' : res.code;
+      self.resetDiagStatus();
+      self.diagWrite = res.writeMsg;
+      self.diagError = res.code || '-';
     });
   },
 
@@ -241,11 +264,15 @@ export default {
     }
     this.storageProbe.nextSize();
     this.syncDiagLabels();
-    this.diagWrite = '-';
-    this.diagRead = '-';
-    this.diagMatch = '-';
-    this.diagPersist = '-';
-    this.diagError = '-';
+    this.resetDiagStatus();
+  },
+
+  onDiagNextChunk: function () {
+    if (!this.storageProbe) {
+      return;
+    }
+    this.storageProbe.nextChunkSize();
+    this.syncDiagLabels();
   },
 
   onDiagNextMode: function () {
@@ -254,11 +281,7 @@ export default {
     }
     this.storageProbe.nextMode();
     this.syncDiagLabels();
-    this.diagWrite = '-';
-    this.diagRead = '-';
-    this.diagMatch = '-';
-    this.diagPersist = '-';
-    this.diagError = '-';
+    this.resetDiagStatus();
   },
 
   onDiagExit: function () {
