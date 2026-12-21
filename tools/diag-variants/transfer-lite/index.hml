@@ -1,0 +1,29 @@
+<stack class="root">
+  <div class="diag-root">
+    <text class="diag-title">LINTARA TRANSFER</text>
+    <text class="diag-status" style="color: {{ sc }};">{{ st }}</text>
+
+    <div class="diag-panel">
+      <text class="diag-row">SIZE: {{ szLabel }}</text>
+      <text class="diag-row">PROFILE: {{ pf }}</text>
+      <text class="diag-row">CHUNK: {{ chk }}</text>
+      <text class="diag-row">RECEIVED: {{ rcv }}</text>
+      <text class="diag-row">STORED: {{ wr }}</text>
+      <text class="diag-row">CRC: {{ crc }}</text>
+      <text class="diag-row">TIME: {{ ms }}</text>
+      <text class="diag-row-warn">ERR: {{ err }}</text>
+    </div>
+
+    <div class="diag-btn-row">
+      <text class="diag-btn" onclick="onSz">SZ: {{ szBtn }}</text>
+      <text class="diag-btn" onclick="onPf">PF: {{ pf }}</text>
+      <text class="diag-btn-primary" onclick="onGo">START</text>
+    </div>
+    <div class="diag-btn-row">
+      <text class="diag-btn-sec" onclick="onVer">OFFLINE</text>
+      <text class="diag-btn-cancel" onclick="onCancel">CANCEL</text>
+      <text class="diag-btn" onclick="onExit">EXIT</text>
+    </div>
+  </div>
+</stack>
+

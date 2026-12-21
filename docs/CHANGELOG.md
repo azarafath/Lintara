@@ -1,5 +1,14 @@
 # Lintara — Changelog
 
+## [0.1.0-alpha — Phase 1.5B.3 UI Rendering & Installation Hotfix] - 2026-12-21
+### Fixed
+- Root-caused `TransferLite` UI collapse on Watch Fit 4 Pro: missing explicit `height` on `.m` info panel, `.br` button rows, `.l` text rows, `.t`/`.s`, and bare `<div>` root (ACE Lite does not auto-size containers vertically).
+- Rebuilt both diagnostic variants on the proven `<stack class="root">` + `<div class="diag-root">` layout shell with explicit `width` and `height` on every element; saved reproducibly in `tools/diag-variants/`:
+  - `exports/Lintara_0.1.0_Phase1_5B3_TransferLite_UIFix.hap` (`189,574` B, `index.js` = `20,730` B / `20.24 KiB`, `0` warnings, SHA-256 `a0a179c7...`).
+  - `exports/Lintara_0.1.0_Phase1_5B3_HTTPProbe_Fix.hap` (`164,999` B, `index.js` = `9,858` B / `9.63 KiB`, `0` warnings, SHA-256 `a3cbca39...`).
+- Added `tools/audit_diagnostic_layout.py` and `tools/verify_hap_artifact.py`; created `docs/ERROR_34_DIFFERENTIAL_ANALYSIS.md`, `docs/TRANSFER_UI_HOTFIX.md`, `docs/PHASE_1_5B3_REPORT.md`.
+- Updated `KNOWN_LIMITATIONS.md` (ACE Lite explicit-height rule & updated Error 34 note that JS page size alone is insufficient) and restored default `pages/index/`.
+
 ## [0.1.0-alpha — Error 34 Page Size Hotfix] - 2026-12-21
 ### Fixed
 - Investigated `Installation failed: 34. Internal error.` on `LiveTransfer.hap` (`index.js` = `44,589` B unminified across 11 webpack modules, near Huawei's documented `48 KB` single JS page limit).

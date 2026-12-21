@@ -1,0 +1,24 @@
+<stack class="root">
+  <div class="diag-root">
+    <text class="diag-title">LINTARA HTTP PROBE</text>
+    <text class="diag-status" style="color: {{ sc }};">{{ st }}</text>
+
+    <div class="diag-panel">
+      <text class="diag-row">HTTP: {{ http }}</text>
+      <text class="diag-row">LEN: {{ len }}</text>
+      <text class="diag-row">VER: {{ ver }}</text>
+      <text class="diag-row">TIME: {{ ms }}</text>
+      <text class="diag-row-warn">ERR: {{ err }}</text>
+    </div>
+
+    <div class="diag-btn-row">
+      <text class="diag-btn" onclick="onHealth">HEALTH</text>
+      <text class="diag-btn" onclick="onNext">SZ: {{ sz }}</text>
+      <text class="diag-btn-primary" onclick="onProbe">PROBE</text>
+    </div>
+    <div class="diag-btn-row">
+      <text class="diag-btn-cancel" onclick="onCancel">CANCEL</text>
+      <text class="diag-btn-half" onclick="onExit">EXIT</text>
+    </div>
+  </div>
+</stack>
