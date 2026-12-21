@@ -1,48 +1,68 @@
 <stack class="root">
-  <!-- LIVE NAVIGATION MAP -->
-  <canvas ref="navCanvas" class="nav-canvas" show="{{ showMap }}" style="width: 408px; height: 480px;"></canvas>
+  <!-- LIVE NAVIGATION / SIMULATION / GPS OVERVIEW CANVAS -->
+  <canvas ref="navCanvas" class="nav-canvas" show="{{ showCanvas }}" style="width: 408px; height: 480px;"></canvas>
 
-  <div class="turn-bar" show="{{ showMap }}">
-    <text class="turn-dir">{{ turnDir }}</text>
-    <text class="turn-dist">{{ turnDist }}</text>
+  <!-- GPS WAITING OVERLAY (NO FAKE TURN OR CHEVRON!) -->
+  <div class="wait-top" show="{{ showWait }}">
+    <text class="wait-title">Looking for GPS</text>
+    <text class="wait-sub">Move outdoors for a clear sky</text>
   </div>
 
-  <text class="north-lbl" show="{{ showMap }}">N</text>
-  <text class="gps-chip" show="{{ showGpsChip }}" style="color: {{ gpsColor }};">{{ gpsText }}</text>
+  <div class="wait-bottom" show="{{ showWait }}">
+    <text class="btn-sim-sm" onclick="onSwitchToSim">Simulate</text>
+    <text class="btn-cancel-sm" onclick="onExitHome">Cancel</text>
+  </div>
 
-  <div class="bottom-bar" show="{{ showMap }}" onclick="onOpenControls">
+  <!-- ACTIVE GUIDANCE TOP BAR (ONLY WHEN GPS LOCKED OR SIMULATING!) -->
+  <div class="turn-top" show="{{ showGuidance }}">
+    <text class="turn-dist">{{ turnDistNum }}</text>
+    <text class="turn-unit">{{ turnDistUnit }}</text>
+  </div>
+
+  <text class="sim-badge" show="{{ showSimBadge }}" onclick="onCycleSpeed">{{ simBadgeText }}</text>
+  <text class="north-lbl" show="{{ showGuidance }}">N</text>
+  <text class="gps-alert" show="{{ showAlert }}" style="color: {{ alertColor }};">{{ alertText }}</text>
+
+  <!-- COMPACT ZOOM / RECENTER CONTROLS -->
+  <div class="zoom-col" show="{{ showGuidance }}">
+    <text class="z-btn" onclick="onZoomIn">+</text>
+    <text class="z-btn" onclick="onZoomOut">-</text>
+    <text class="z-btn" onclick="onRecenter">C</text>
+  </div>
+
+  <!-- BOTTOM REMAINING DISTANCE (TAP FOR CONTROLS) -->
+  <div class="bottom-bar" show="{{ showGuidance }}" onclick="onOpenControls">
     <text class="rem-txt">{{ remText }}</text>
-    <text class="ctrl-hint">TAP MENU</text>
   </div>
 
-  <!-- SESSION CONTROLS OVERLAY -->
+  <!-- SESSION CONTROLS -->
   <div class="ov-root" show="{{ showCtrl }}">
     <text class="ov-title">{{ ctrlTitle }}</text>
     <text class="ov-sub">{{ remText }}</text>
     <text class="btn-pri" onclick="onTogglePause">{{ pauseLabel }}</text>
-    <text class="btn-del" onclick="onAskFinish">FINISH</text>
-    <text class="btn-sec" onclick="onResumeMap">BACK TO MAP</text>
+    <text class="btn-sec" onclick="onResumeMap">Map</text>
+    <text class="btn-del" onclick="onAskFinish">Finish</text>
   </div>
 
   <!-- FINISH CONFIRM -->
   <div class="ov-root" show="{{ showConfirm }}">
-    <text class="ov-title">FINISH RUN?</text>
+    <text class="ov-title">Finish session?</text>
     <text class="ov-sub">{{ remText }}</text>
-    <text class="btn-del" onclick="onConfirmFinish">YES, FINISH</text>
-    <text class="btn-sec" onclick="onCancelFinish">CANCEL</text>
+    <text class="btn-del" onclick="onConfirmFinish">Yes, finish</text>
+    <text class="btn-sec" onclick="onCancelFinish">Cancel</text>
   </div>
 
-  <!-- SESSION SUMMARY -->
+  <!-- SUMMARY -->
   <div class="ov-root" show="{{ showSummary }}">
-    <text class="ov-title">SUMMARY</text>
+    <text class="ov-title">Summary</text>
     <text class="sum-status">{{ sumStatus }}</text>
     <div class="sum-card">
-      <text class="sum-row">TIME: {{ sumTime }}</text>
-      <text class="sum-row">DIST: {{ sumDist }}</text>
-      <text class="sum-row">PACE: {{ sumPace }}</text>
-      <text class="sum-row">DONE: {{ sumPct }}</text>
+      <text class="sum-row">{{ sumRoute }}</text>
+      <text class="sum-row">Time: {{ sumTime }}</text>
+      <text class="sum-row">Dist: {{ sumDist }}</text>
+      <text class="sum-row">Pace: {{ sumPace }}</text>
+      <text class="sum-row">Done: {{ sumPct }}</text>
     </div>
-    <text class="btn-pri" onclick="onDone">DONE</text>
+    <text class="btn-pri" onclick="onExitHome">Done</text>
   </div>
 </stack>
-

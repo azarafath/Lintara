@@ -1,5 +1,16 @@
 # Lintara — Changelog
 
+## [0.3.0-alpha — Major Product & Navigation Overhaul] - 2026-12-21
+### Added & Improved
+- **Touch-first UI redesign** (`64–76 px` fingertip-friendly targets, pure `#000000` AMOLED, muted `#303740`/`#505C69` roads, `#159DFF`/`#164A78` routes, single-source `core/AppVersion.js` showing `v0.3.0-alpha`).
+- **Dedicated Menu page** (`pages/menu/menu`) and simplified Home (`Lintara`, tappable route card, `Start navigation`, `My routes`, `Menu`).
+- **Real OSM `.ltra` v1 multi-route catalog** (`tools/map-compiler/build_v03_catalog.py`): `trunojoyo-short` (`1,241 m`, `4` refined turns, `3,332 B`) & `trunojoyo-loop` (`1,978 m`, `5` refined turns, `3,684 B`) + `exports/lintara-v0.3-catalog.zip` (`6,744 B`).
+- **Watch `.ltra` v1 integration**: `core/LtraDecoder.js` (Node-tested against real binaries + 3 negative tests) + fast reader inside `nav/nav.js` and `routes/routes.js`.
+- **Truthful GPS Waiting UX**: Route overview + `Looking for GPS` + `Simulate`/`Cancel` — zero fake turn arrow or chevron before a valid fresh fix.
+- **Geometric stroke-based turn arrows** (`drawArrow`), **Zoom/Recenter controls**, **Route Simulation (`1x/3x/5x/10x`)**, continuity-aware matching, adaptive render quality downgrade, and clean `Sync` UX (zero CRC/byte jargon).
+- **Desktop Design Review Board**: `docs/previews/lintara_v0.3_design_board.png`.
+- Exported `exports/Lintara_0.3.0_alpha_MVP.hap` (`349,318` B, largest page `31.92 KiB`, `0` CSS/JS warnings, SHA-256 `9ceee200...`).
+
 ## [0.2.1-alpha — Critical Interaction & Routing Hotfix] - 2026-12-21
 ### Fixed
 - Root-caused non-responsive MVP buttons via installed `@system.router.d.ts`: `router.push()` and `router.back()` are `ArkUI.Full`-only (not `ArkUI.Lite`). Replaced all 9 calls across all 5 pages with `try { router.replace({ uri }); } catch (e) {}`.

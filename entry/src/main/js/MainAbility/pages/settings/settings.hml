@@ -1,30 +1,41 @@
 <stack class="root">
-  <div class="set-root">
-    <text class="title">SETTINGS</text>
+  <div class="set-root" show="{{ showMain }}">
+    <text class="title">Settings</text>
 
-    <div class="row-card" onclick="onToggleDetail">
-      <text class="k">MAP DETAIL</text>
-      <text class="v">{{ detailLabel }}</text>
+    <div class="row-card" onclick="onCycleDetail">
+      <text class="k">Map detail</text>
+      <text class="v">{{ detail }}</text>
     </div>
 
     <div class="row-card" onclick="onToggleVibe">
-      <text class="k">VIBRATION</text>
-      <text class="v">{{ vibeLabel }}</text>
+      <text class="k">Vibration</text>
+      <text class="v">{{ vibe }}</text>
     </div>
 
-    <div class="row-card">
-      <text class="k">UNITS</text>
-      <text class="v">METRIC (km/m)</text>
+    <div class="row-card" onclick="onToggleUnit">
+      <text class="k">Units</text>
+      <text class="v">{{ unit }}</text>
     </div>
 
+    <div class="row-card" onclick="onToggleRecenter">
+      <text class="k">Auto recenter</text>
+      <text class="v">{{ recenter }}</text>
+    </div>
+
+    <div class="btn-row">
+      <text class="btn-sec" onclick="onOpenAbout">About</text>
+      <text class="btn-back" onclick="onBack">Back</text>
+    </div>
+  </div>
+
+  <div class="set-root" show="{{ showAbout }}">
+    <text class="title">About</text>
     <div class="about-card">
-      <text class="ak">Lintara v0.2.0-alpha</text>
-      <text class="av">Find Your Way.</text>
-      <text class="av">Map: OpenStreetMap (ODbL)</text>
-      <text class="av">By Ahmad Zakaria Fathoni</text>
+      <text class="ab-name">{{ appName }} v{{ appVer }}</text>
+      <text class="ab-tag">{{ appTag }}</text>
+      <text class="ab-line">{{ appAuthor }}</text>
+      <text class="ab-line">Map: {{ appAttr }}</text>
     </div>
-
-    <text class="btn-back" onclick="onBack">BACK</text>
+    <text class="btn-back-full" onclick="onCloseAbout">Back</text>
   </div>
 </stack>
-

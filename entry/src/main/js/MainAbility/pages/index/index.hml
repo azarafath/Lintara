@@ -1,22 +1,16 @@
 <stack class="root">
   <div class="home-root">
-    <text class="brand">LINTARA</text>
-    <text class="tagline">Find Your Way.</text>
+    <text class="brand">Lintara</text>
 
-    <div class="status-card">
-      <text class="card-lbl">ACTIVE ROUTE</text>
-      <text class="card-name">{{ routeName }}</text>
-      <text class="card-meta">{{ routeMeta }}</text>
+    <div class="route-card" onclick="onOpenPreview">
+      <text class="rc-name">{{ routeName }}</text>
+      <text class="rc-meta">{{ routeMeta }}</text>
     </div>
 
-    <text class="btn-primary" onclick="onStartNav">START NAVIGATION</text>
+    <text class="btn-primary" onclick="onStartNav">Start navigation</text>
+    <text class="btn-sec" onclick="onOpenRoutes">My routes</text>
+    <text class="btn-sec" onclick="onOpenMenu">Menu</text>
 
-    <div class="btn-row">
-      <text class="btn-sec" onclick="onOpenRoutes">MY ROUTES</text>
-      <text class="btn-sec" onclick="onOpenSync">SYNC</text>
-    </div>
-
-    <text class="btn-ghost" onclick="onOpenSettings">SETTINGS</text>
-    <text class="tap-hint" show="{{ hasHint }}">{{ tapHint }}</text>
+    <text class="hint" show="{{ hasHint }}">{{ hintText }}</text>
   </div>
 </stack>

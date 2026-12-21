@@ -11,105 +11,71 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 16px;
-  padding-bottom: 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .brand {
-  width: 340px;
-  height: 38px;
-  font-size: 32px;
+  width: 344px;
+  height: 36px;
+  font-size: 28px;
   color: #FFFFFF;
   text-align: center;
+  margin-bottom: 10px;
 }
 
-.tagline {
-  width: 340px;
-  height: 24px;
-  font-size: 16px;
-  color: #2196FF;
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-.status-card {
-  width: 340px;
-  height: 100px;
-  background-color: #101722;
-  border-radius: 16px;
+.route-card {
+  width: 344px;
+  height: 92px;
+  background-color: #101820;
+  border-radius: 20px;
   flex-direction: column;
   justify-content: center;
-  padding-left: 16px;
-  padding-right: 16px;
-  margin-bottom: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-bottom: 14px;
 }
 
-.card-lbl {
-  width: 308px;
-  height: 20px;
-  font-size: 14px;
-  color: #A6B1BF;
-}
-
-.card-name {
-  width: 308px;
-  height: 30px;
-  font-size: 22px;
+.rc-name {
+  width: 304px;
+  height: 34px;
+  font-size: 26px;
   color: #FFFFFF;
 }
 
-.card-meta {
-  width: 308px;
-  height: 22px;
-  font-size: 16px;
+.rc-meta {
+  width: 304px;
+  height: 26px;
+  font-size: 19px;
   color: #42E6A4;
 }
 
 .btn-primary {
-  width: 340px;
-  height: 56px;
-  border-radius: 28px;
+  width: 344px;
+  height: 76px;
+  border-radius: 38px;
   background-color: #2196FF;
-  color: #FFFFFF;
-  font-size: 20px;
+  color: #000000;
+  font-size: 26px;
   text-align: center;
   margin-bottom: 12px;
 }
 
-.btn-row {
-  width: 340px;
-  height: 52px;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
 .btn-sec {
-  width: 164px;
-  height: 48px;
-  border-radius: 24px;
-  background-color: #182333;
+  width: 344px;
+  height: 66px;
+  border-radius: 33px;
+  background-color: #172334;
   color: #FFFFFF;
-  font-size: 17px;
+  font-size: 24px;
   text-align: center;
+  margin-bottom: 12px;
 }
 
-.btn-ghost {
-  width: 340px;
-  height: 44px;
-  border-radius: 22px;
-  background-color: #101722;
-  color: #A6B1BF;
+.hint {
+  width: 344px;
+  height: 24px;
   font-size: 16px;
+  color: #00D4FF;
   text-align: center;
-}
-
-.tap-hint {
-  width: 340px;
-  height: 22px;
-  font-size: 14px;
-  color: #42E6A4;
-  text-align: center;
-  margin-top: 8px;
 }

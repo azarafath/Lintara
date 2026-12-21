@@ -1,316 +1,278 @@
 import router from '@system.router';
 import geolocation from '@system.geolocation';
+import file from '@system.file';
 import kv from '@system.storage';
 import vibrator from '@system.vibrator';
 import { DEMO_META, DEMO_ROUTE, DEMO_SEGS, DEMO_TURNS } from '../../data/trunojoyo_data.js';
 
-var TURN_NAMES = ['STRAIGHT', 'LEFT', 'RIGHT', 'SLIGHT L', 'SLIGHT R', 'U-TURN', 'ARRIVE'];
 var EARTH_R = 6371000;
-var SCALE = 0.65; // px per meter on 408x480 viewport
+var SPEEDS = [1, 3, 5, 10];
+var SCALES = [0.42, 0.65, 0.95, 1.35];
 
-function fmtDist(m) {
-  if (m >= 1000) { return (m / 1000).toFixed(2) + ' km'; }
-  return Math.max(0, Math.round(m)) + ' m';
+function fmtD(m, u) {
+  return u === 'IMP' ? (m >= 400 ? (m / 1609.34).toFixed(2) + ' mi' : Math.round(m * 3.281) + ' ft') : (m >= 1000 ? (m / 1000).toFixed(2) + ' km' : Math.max(0, Math.round(m)) + ' m');
+}
+function fmtTP(m, u) {
+  var s = fmtD(m, u).split(' '); return { n: s[0], u: s[1] };
+}
+function fmtT(s) {
+  var m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+}
+function u16(b, o) { return (b[o] | (b[o + 1] << 8)) >>> 0; }
+function i16(b, o) { var v = u16(b, o); return (v & 32768) ? v - 65536 : v; }
+function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+function i32(b, o) { var v = u32(b, o); return (v & 0x80000000) ? v - 4294967296 : v; }
+
+// Fast validated reader for CRC32-verified .ltra v1 files saved by Sync
+function readLtra(b) {
+  if (!b || b.length < 48 || b.length > 65536) { return null; }
+  if (b[0] !== 76 || b[1] !== 84 || b[2] !== 82 || b[3] !== 65 || b[4] !== 1) { return null; }
+  var dm = u32(b, 16), rc = u16(b, 24), tc = u16(b, 26);
+  var ro = u32(b, 32), to = u32(b, 36), so = u32(b, 40);
+  if (ro < 48 || to < ro + rc * 8 || so < to + tc * 6 || so > b.length) { return null; }
+  var rt = [], tr = [], sg = [], i, p;
+  for (i = 0; i < rc; i++) { p = ro + i * 8; rt.push(i16(b, p), i16(b, p + 2), u32(b, p + 4)); }
+  for (i = 0; i < tc; i++) { p = to + i * 6; tr.push(u16(b, p), b[p + 2], u16(b, p + 4)); }
+  var sn = Math.min(Math.floor((b.length - so) / 10), 120);
+  for (i = 0; i < sn; i++) { p = so + i * 10; sg.push(i16(b, p), i16(b, p + 2), i16(b, p + 4), i16(b, p + 6), b[p + 8]); }
+  return { oLat: i32(b, 8) / 1e7, oLon: i32(b, 12) / 1e7, distM: dm, route: rt, turns: tr, segs: sg };
 }
 
-function fmtTime(sec) {
-  var m = Math.floor(sec / 60);
-  var s = Math.floor(sec % 60);
-  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+function drawArrow(ctx, c, ax, ay) {
+  var P = [
+    [0,18,0,-14,99,-10,-4,0,-14,10,-4],
+    [12,18,12,-6,-12,-6,99,-2,-16,-12,-6,-2,4],
+    [-12,18,-12,-6,12,-6,99,2,-16,12,-6,2,4],
+    [8,18,-8,-12,99,-12,-1,-8,-12,4,-8],
+    [-8,18,8,-12,99,-4,-8,8,-12,12,-1],
+    [10,16,10,-10,-10,-10,-10,12,99,-18,3,-10,12,-2,3],
+    [-12,-12,12,-12,12,12,-12,12,-12,-12]
+  ], a = P[c] || P[0], i = 2;
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath();
+  ctx.moveTo(ax + a[0], ay + a[1]);
+  while (i < a.length) {
+    if (a[i] === 99) { ctx.moveTo(ax + a[i + 1], ay + a[i + 2]); i += 3; }
+    else { ctx.lineTo(ax + a[i], ay + a[i + 1]); i += 2; }
+  }
+  ctx.stroke();
+}
+
+function drawSegs(ctx, arr, wantMajor, col, lw, cx, cy, ox, oy, sc, w, h) {
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+  for (var i = 0; i < arr.length; i += 5) {
+    if ((arr[i + 4] === 1) !== wantMajor) { continue; }
+    var x1 = ox + (arr[i] - cx) * sc, y1 = oy - (arr[i + 1] - cy) * sc;
+    var x2 = ox + (arr[i + 2] - cx) * sc, y2 = oy - (arr[i + 3] - cy) * sc;
+    if (Math.max(x1, x2) < -10 || Math.min(x1, x2) > w + 10 || Math.max(y1, y2) < -10 || Math.min(y1, y2) > h + 10) { continue; }
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  }
+  ctx.stroke();
+}
+
+function drawPoly(ctx, r, i0, i1, col, cx, cy, ox, oy, sc) {
+  ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.beginPath();
+  for (var i = i0; i <= i1; i += 3) {
+    var x = ox + (r[i] - cx) * sc, y = oy - (r[i + 1] - cy) * sc;
+    if (i === i0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+  }
+  ctx.stroke();
 }
 
 export default {
   data: {
-    showMap: true,
-    showCtrl: false,
-    showConfirm: false,
-    showSummary: false,
-    showGpsChip: true,
-    paused: false,
-    ctrlTitle: 'SESSION',
-    pauseLabel: 'PAUSE',
-    turnDir: 'STRAIGHT',
-    turnDist: '--',
-    remText: fmtDist(DEMO_META.distM),
-    gpsAlert: true,
-    gpsText: 'GPS SEARCHING',
-    gpsColor: '#FFB547',
-    sumStatus: 'FINISHED',
-    sumTime: '00:00',
-    sumDist: '0 m',
-    sumPace: '--',
-    sumPct: '0%'
+    showCanvas: true, showWait: true, showGuidance: false, showSimBadge: false,
+    showAlert: false, showCtrl: false, showConfirm: false, showSummary: false,
+    simBadgeText: 'SIM 3x', turnDistNum: '--', turnDistUnit: 'm', remText: '1.24 km',
+    alertText: '', alertColor: '#FFB547', ctrlTitle: 'Session', pauseLabel: 'Pause',
+    sumStatus: 'Finished', sumRoute: DEMO_META.name, sumTime: '00:00', sumDist: '0 m', sumPace: '--', sumPct: '0%'
   },
   onInit: function () {
-    this.cx = 0;
-    this.cy = 0;
-    this.hasFix = false;
-    this.lastX = 0;
-    this.lastY = 0;
-    this.traveledM = 0;
-    this.nearestIdx = 0;
-    this.lastTurnAlert = -1;
-    this.startTs = Date.now();
-    this.pausedMs = 0;
-    this.pauseStart = 0;
-    this.detail = 'STANDARD';
-    this.vibeOn = true;
-    this.gpsActive = false;
-    var self = this;
-    kv.get({
-      key: 'lintara_set_detail',
-      success: function (v) { if (v === 'LOW' || v === 'STANDARD') { self.detail = v; self.draw(); } },
-      fail: function () {}
-    });
-    kv.get({
-      key: 'lintara_set_vibe',
-      success: function (v) { if (v === 'ON' || v === 'OFF') { self.vibeOn = (v === 'ON'); } },
-      fail: function () {}
-    });
-    this.updateGuidance(0, 0);
+    this.routeName = DEMO_META.name; this.oLat = DEMO_META.oLat; this.oLon = DEMO_META.oLon;
+    this.totalDistM = DEMO_META.distM; this.routeArr = DEMO_ROUTE; this.segsArr = DEMO_SEGS; this.turnsArr = DEMO_TURNS;
+    this.mode = 'GPS'; this.hasFix = false; this.paused = false; this.autoRecenter = true;
+    this.autoR = true; this.detail = 'STANDARD'; this.vibeOn = true; this.unit = 'MET';
+    this.scaleIdx = 1; this.speedIdx = 1; this.cx = 0; this.cy = 0; this.lastX = 0; this.lastY = 0;
+    this.traveledM = 0; this.nearestIdx = 0; this.curTurnCode = 0; this.lastAl = -1;
+    this.offAt = 0; this.simDistM = 0; this.simTimer = null; this.gpsActive = false;
+    this.startTs = Date.now(); this.pausedMs = 0; this.pauseStart = 0; this.renderLevel = 3; this.slowFrames = 0;
+    var s = this;
+    kv.get({ key: 'lintara_set_detail', success: function (v) { if (v) { s.detail = v; } } });
+    kv.get({ key: 'lintara_set_vibe', success: function (v) { if (v === 'OFF') { s.vibeOn = false; } } });
+    kv.get({ key: 'lintara_set_unit', success: function (v) { if (v === 'IMP' || v === 'MET') { s.unit = v; } } });
+    kv.get({ key: 'lintara_set_recenter', success: function (v) { if (v === 'OFF') { s.autoR = false; } } });
+    this.loadRoute();
   },
-  onReady: function () {
-    this.draw();
-    this.startGps();
+  onDestroy: function () { this.stopGps(); this.stopSim(); },
+  loadRoute: function () {
+    var s = this;
+    kv.get({
+      key: 'lintara_active_route',
+      success: function (val) {
+        if (val) {
+          try {
+            var ar = JSON.parse(val);
+            if (ar && ar.source === 'ltra' && ar.id && ar.size > 0) {
+              file.readArrayBuffer({
+                uri: 'internal://app/lintara_route_' + ar.id + '.ltra', position: 0, length: Math.min(65536, ar.size),
+                success: function (res) {
+                  var d = (res && res.buffer) ? readLtra(res.buffer) : null;
+                  if (d) { s.routeName = ar.name || s.routeName; s.oLat = d.oLat; s.oLon = d.oLon; s.totalDistM = d.distM; s.routeArr = d.route; s.segsArr = d.segs; s.turnsArr = d.turns; }
+                  s.initMode();
+                },
+                fail: function () { s.initMode(); }
+              });
+              return;
+            }
+          } catch (e) {}
+        }
+        s.initMode();
+      },
+      fail: function () { s.initMode(); }
+    });
   },
-  onDestroy: function () {
-    this.stopGps();
+  initMode: function () {
+    var s = this;
+    kv.get({
+      key: 'lintara_nav_mode',
+      success: function (m) {
+        s.remText = fmtD(s.totalDistM, s.unit);
+        if (m === 'SIM') { s.startSim(); } else { s.showWait = true; s.showGuidance = false; s.showSimBadge = false; s.drawOverview(); s.startGps(); }
+      },
+      fail: function () { s.drawOverview(); s.startGps(); }
+    });
   },
   startGps: function () {
-    if (this.gpsActive) { return; }
-    var self = this;
-    this.gpsActive = true;
+    if (this.gpsActive || this.mode === 'SIM') { return; }
+    var s = this; this.gpsActive = true;
     try {
       geolocation.subscribe({
         coordType: 'wgs84',
-        success: function (pos) {
-          if (!pos || typeof pos.latitude !== 'number' || typeof pos.longitude !== 'number') { return; }
-          if (Math.abs(pos.latitude) > 90 || Math.abs(pos.longitude) > 180) { return; }
-          // Conservative handling: accuracy === 0 is NOT assumed perfect
-          var acc = (typeof pos.accuracy === 'number' && pos.accuracy > 0) ? pos.accuracy : -1;
-          var cosL = Math.cos(DEMO_META.oLat * Math.PI / 180);
-          var lx = (pos.longitude - DEMO_META.oLon) * Math.PI / 180 * EARTH_R * cosL;
-          var ly = (pos.latitude - DEMO_META.oLat) * Math.PI / 180 * EARTH_R;
-          if (!self.paused) {
-            if (self.hasFix) {
-              var dx = lx - self.lastX, dy = ly - self.lastY;
-              var step = Math.sqrt(dx * dx + dy * dy);
-              if (step >= 2 && step < 120) { self.traveledM += step; }
-            }
-            self.lastX = lx;
-            self.lastY = ly;
+        success: function (p) {
+          if (s.mode !== 'GPS' || !p || typeof p.latitude !== 'number' || typeof p.longitude !== 'number') { return; }
+          if (Math.abs(p.latitude) > 90 || Math.abs(p.longitude) > 180) { return; }
+          var acc = (typeof p.accuracy === 'number' && p.accuracy > 0) ? p.accuracy : -1;
+          var lx = (p.longitude - s.oLon) * Math.PI / 180 * EARTH_R * Math.cos(s.oLat * Math.PI / 180);
+          var ly = (p.latitude - s.oLat) * Math.PI / 180 * EARTH_R;
+          if (!s.hasFix) { s.hasFix = true; s.showWait = false; s.showGuidance = true; s.cx = lx; s.cy = ly; }
+          if (!s.paused) {
+            var st = Math.sqrt((lx - s.lastX) * (lx - s.lastX) + (ly - s.lastY) * (ly - s.lastY));
+            if (st >= 2 && st < 120) { s.traveledM += st; }
+            s.lastX = lx; s.lastY = ly;
           }
-          self.hasFix = true;
-          self.cx = lx;
-          self.cy = ly;
-          var gStatus = (acc > 0 && acc > 30) ? 'WEAK GPS' : '';
-          self.updateGuidance(lx, ly, gStatus);
-          if (self.showMap) { self.draw(); }
+          if (s.autoR && Math.sqrt((lx - s.cx) * (lx - s.cx) + (ly - s.cy) * (ly - s.cy)) >= 15) { s.cx = lx; s.cy = ly; }
+          s.update(lx, ly, (acc > 0 && acc > 30) ? 'Weak GPS signal' : '');
+          if (s.showGuidance) { s.drawNav(); }
         },
-        fail: function () {
-          self.gpsAlert = true;
-          self.gpsText = 'GPS UNAVAIL';
-          self.gpsColor = '#FF5252';
-        }
+        fail: function () { s.showAlert = true; s.alertText = 'GPS signal lost'; s.alertColor = '#FF5252'; }
       });
-    } catch (e) {
-      this.gpsActive = false;
-    }
+    } catch (e) { this.gpsActive = false; }
   },
-  stopGps: function () {
-    if (!this.gpsActive) { return; }
-    this.gpsActive = false;
-    try { geolocation.unsubscribe(); } catch (e) {}
+  stopGps: function () { if (this.gpsActive) { this.gpsActive = false; try { geolocation.unsubscribe(); } catch (e) {} } },
+  startSim: function () {
+    this.stopGps(); this.stopSim(); this.mode = 'SIM'; this.hasFix = true; this.simDistM = 0; this.traveledM = 0;
+    this.startTs = Date.now(); this.paused = false; this.showWait = false; this.showGuidance = true;
+    this.showSimBadge = true; this.simBadgeText = 'SIM ' + SPEEDS[this.speedIdx] + 'x';
+    var s = this; this.stepSim();
+    this.simTimer = setInterval(function () { if (!s.paused && s.showGuidance) { s.stepSim(); } }, 1000);
   },
-  updateGuidance: function (px, py, gpsWarn) {
-    var bestI = 0, bestD = 999999;
-    var i;
-    for (i = 0; i < DEMO_ROUTE.length; i += 3) {
-      var dx = px - DEMO_ROUTE[i], dy = py - DEMO_ROUTE[i + 1];
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (d < bestD) { bestD = d; bestI = i / 3; }
+  stopSim: function () { if (this.simTimer !== null) { clearInterval(this.simTimer); this.simTimer = null; } },
+  stepSim: function () {
+    this.simDistM = Math.min(this.totalDistM, this.simDistM + 3.0 * SPEEDS[this.speedIdx]);
+    this.traveledM = this.simDistM;
+    if (this.simDistM >= this.totalDistM) { this.stopSim(); }
+    var r = this.routeArr, px = r[0], py = r[1], i;
+    for (i = 0; i < r.length - 3; i += 3) {
+      if (this.simDistM >= r[i + 2] && this.simDistM <= r[i + 5]) {
+        var f = (r[i + 5] > r[i + 2]) ? ((this.simDistM - r[i + 2]) / (r[i + 5] - r[i + 2])) : 0;
+        px = r[i] + (r[i + 3] - r[i]) * f; py = r[i + 1] + (r[i + 4] - r[i + 1]) * f; break;
+      }
     }
-    this.nearestIdx = bestI;
-    var curCum = DEMO_ROUTE[bestI * 3 + 2] || 0;
-    var rem = Math.max(0, DEMO_META.distM - curCum);
-    this.remText = fmtDist(rem);
-
-    // Next turn ahead
-    var tIdx = 0;
-    for (i = 0; i < DEMO_TURNS.length; i += 3) {
-      if (DEMO_TURNS[i] >= bestI) { tIdx = i; break; }
-    }
-    var ptI = DEMO_TURNS[tIdx] || 0;
-    var tCode = DEMO_TURNS[tIdx + 1] || 0;
-    var tCum = DEMO_ROUTE[ptI * 3 + 2] || DEMO_META.distM;
-    var dTurn = Math.max(0, tCum - curCum);
-    this.turnDir = TURN_NAMES[tCode] || 'STRAIGHT';
-    this.turnDist = fmtDist(dTurn);
-
-    // Optional vibration cue when within 35m of a turn
-    if (this.hasFix && dTurn < 35 && this.lastTurnAlert !== tIdx && this.vibeOn && tCode !== 6) {
-      this.lastTurnAlert = tIdx;
-      try { vibrator.vibrate({ mode: 'short' }); } catch (e) {}
-    }
-
-    if (this.hasFix && bestD > 35) {
-      this.gpsAlert = true;
-      this.gpsText = 'OFF ROUTE ' + Math.round(bestD) + 'm';
-      this.gpsColor = '#FF5252';
-    } else if (gpsWarn) {
-      this.gpsAlert = true;
-      this.gpsText = gpsWarn;
-      this.gpsColor = '#FFB547';
-    } else if (!this.hasFix) {
-      this.gpsAlert = true;
-      this.gpsText = 'GPS SEARCHING';
-      this.gpsColor = '#FFB547';
-    } else {
-      this.gpsAlert = false;
-    }
-    this.showGpsChip = (this.showMap && this.gpsAlert);
+    if (this.simDistM >= this.totalDistM && r.length >= 3) { px = r[r.length - 3]; py = r[r.length - 2]; }
+    this.cx = px; this.cy = py; this.lastX = px; this.lastY = py;
+    this.update(px, py, ''); this.drawNav();
   },
-  setView: function (v) {
-    this.showMap = (v === 'MAP');
-    this.showCtrl = (v === 'CTRL');
-    this.showConfirm = (v === 'CONFIRM');
-    this.showSummary = (v === 'SUMMARY');
-    this.showGpsChip = (this.showMap && this.gpsAlert);
+  update: function (px, py, warn) {
+    var r = this.routeArr, bi = this.nearestIdx, bd = 999999, i;
+    var si = Math.max(0, bi - 2), ei = Math.min((r.length / 3) - 1, bi + 5);
+    for (i = si; i <= ei; i++) {
+      var d = Math.sqrt((px - r[i * 3]) * (px - r[i * 3]) + (py - r[i * 3 + 1]) * (py - r[i * 3 + 1]));
+      if (d < bd) { bd = d; bi = i; }
+    }
+    this.nearestIdx = bi;
+    var cc = (this.mode === 'SIM') ? this.simDistM : (r[bi * 3 + 2] || 0);
+    this.remText = fmtD(Math.max(0, this.totalDistM - cc), this.unit);
+    var ti = 0;
+    for (i = 0; i < this.turnsArr.length; i += 3) { if (this.turnsArr[i] >= bi) { ti = i; break; } }
+    var code = this.turnsArr[ti + 1] || 0;
+    var dt = Math.max(0, (r[(this.turnsArr[ti] || 0) * 3 + 2] || this.totalDistM) - cc);
+    var tp = fmtTP(dt, this.unit);
+    this.curTurnCode = code; this.turnDistNum = tp.n; this.turnDistUnit = tp.u;
+    if (dt < 35 && this.lastAl !== ti && this.vibeOn && this.mode === 'GPS' && code !== 6) {
+      this.lastAl = ti; try { vibrator.vibrate({ mode: 'short' }); } catch (e) {}
+    }
+    var now = Date.now();
+    if (bd > 30 && this.mode === 'GPS') {
+      if (!this.offAt) { this.offAt = now; }
+      if (now - this.offAt >= 8000) { this.showAlert = true; this.alertText = 'Off route ' + Math.round(bd) + 'm'; this.alertColor = '#FF5252'; }
+    } else if (warn) { this.showAlert = true; this.alertText = warn; this.alertColor = '#FFB547'; }
+    else { this.offAt = 0; this.showAlert = false; }
   },
-  draw: function () {
-    var el = this.$refs.navCanvas;
-    if (!el || typeof el.getContext !== 'function') { return; }
-    var ctx = el.getContext('2d');
+  drawOverview: function () {
+    var el = this.$refs.navCanvas, ctx = el && el.getContext ? el.getContext('2d') : null;
     if (!ctx) { return; }
-    var w = 408, h = 480;
-    var ox = 204, oy = 290;
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, w, h);
-
-    var i, sx1, sy1, sx2, sy2;
-    // 1. Roads (pure stroke() — skips minor/footway on LOW detail)
-    var showMinor = (this.detail === 'STANDARD');
-    if (showMinor) {
-      ctx.strokeStyle = '#34383D';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (i = 0; i < DEMO_SEGS.length; i += 5) {
-        if (DEMO_SEGS[i + 4] === 1) { continue; }
-        sx1 = ox + (DEMO_SEGS[i] - this.cx) * SCALE;
-        sy1 = oy - (DEMO_SEGS[i + 1] - this.cy) * SCALE;
-        sx2 = ox + (DEMO_SEGS[i + 2] - this.cx) * SCALE;
-        sy2 = oy - (DEMO_SEGS[i + 3] - this.cy) * SCALE;
-        if (Math.max(sx1, sx2) < -20 || Math.min(sx1, sx2) > w + 20 || Math.max(sy1, sy2) < -20 || Math.min(sy1, sy2) > h + 20) { continue; }
-        ctx.moveTo(sx1, sy1);
-        ctx.lineTo(sx2, sy2);
-      }
-      ctx.stroke();
+    var w = 408, h = 480, r = this.routeArr, mnx = 99999, mxx = -99999, mny = 99999, mxy = -99999, i;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+    for (i = 0; i < r.length; i += 3) {
+      if (r[i] < mnx) { mnx = r[i]; } if (r[i] > mxx) { mxx = r[i]; }
+      if (r[i + 1] < mny) { mny = r[i + 1]; } if (r[i + 1] > mxy) { mxy = r[i + 1]; }
     }
-
-    ctx.strokeStyle = '#565D66';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (i = 0; i < DEMO_SEGS.length; i += 5) {
-      if (DEMO_SEGS[i + 4] !== 1) { continue; }
-      sx1 = ox + (DEMO_SEGS[i] - this.cx) * SCALE;
-      sy1 = oy - (DEMO_SEGS[i + 1] - this.cy) * SCALE;
-      sx2 = ox + (DEMO_SEGS[i + 2] - this.cx) * SCALE;
-      sy2 = oy - (DEMO_SEGS[i + 3] - this.cy) * SCALE;
-      if (Math.max(sx1, sx2) < -20 || Math.min(sx1, sx2) > w + 20 || Math.max(sy1, sy2) < -20 || Math.min(sy1, sy2) > h + 20) { continue; }
-      ctx.moveTo(sx1, sy1);
-      ctx.lineTo(sx2, sy2);
-    }
-    ctx.stroke();
-
-    // 2. Completed route (#15528C)
-    if (this.nearestIdx > 0) {
-      ctx.strokeStyle = '#15528C';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      for (i = 0; i <= this.nearestIdx * 3; i += 3) {
-        sx1 = ox + (DEMO_ROUTE[i] - this.cx) * SCALE;
-        sy1 = oy - (DEMO_ROUTE[i + 1] - this.cy) * SCALE;
-        if (i === 0) { ctx.moveTo(sx1, sy1); } else { ctx.lineTo(sx1, sy1); }
-      }
-      ctx.stroke();
-    }
-
-    // 3. Active remaining route (#159DFF)
-    ctx.strokeStyle = '#159DFF';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    for (i = this.nearestIdx * 3; i < DEMO_ROUTE.length; i += 3) {
-      sx1 = ox + (DEMO_ROUTE[i] - this.cx) * SCALE;
-      sy1 = oy - (DEMO_ROUTE[i + 1] - this.cy) * SCALE;
-      if (i === this.nearestIdx * 3) { ctx.moveTo(sx1, sy1); } else { ctx.lineTo(sx1, sy1); }
-    }
-    ctx.stroke();
-
-    // 4. White stroke-based position chevron (physically verified primitive)
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(ox - 12, oy + 14);
-    ctx.lineTo(ox, oy - 16);
-    ctx.lineTo(ox + 12, oy + 14);
-    ctx.stroke();
-
-    // 5. Red stroke-based north pointer
-    ctx.strokeStyle = '#FF5252';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(352, 74);
-    ctx.lineTo(358, 56);
-    ctx.lineTo(364, 74);
-    ctx.stroke();
+    var dx = Math.max(40, mxx - mnx), dy = Math.max(40, mxy - mny), sc = Math.min(310 / dx, 220 / dy);
+    var cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2;
+    drawSegs(ctx, this.segsArr, false, '#303740', 2, cx, cy, 204, 240, sc, w, h);
+    drawSegs(ctx, this.segsArr, true, '#505C69', 2, cx, cy, 204, 240, sc, w, h);
+    drawPoly(ctx, r, 0, r.length - 3, '#159DFF', cx, cy, 204, 240, sc);
   },
-  onOpenControls: function () {
-    this.setView('CTRL');
+  drawNav: function () {
+    var t0 = Date.now(), el = this.$refs.navCanvas, ctx = el && el.getContext ? el.getContext('2d') : null;
+    if (!ctx) { return; }
+    var w = 408, h = 480, ox = 204, oy = 300, sc = SCALES[this.scaleIdx], r = this.routeArr;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+    var lv = (this.detail === 'LOW') ? 2 : (this.detail === 'AUTO' ? this.renderLevel : 3);
+    if (lv >= 3) { drawSegs(ctx, this.segsArr, false, '#303740', 2, this.cx, this.cy, ox, oy, sc, w, h); }
+    if (lv >= 2) { drawSegs(ctx, this.segsArr, true, '#505C69', 3, this.cx, this.cy, ox, oy, sc, w, h); }
+    if (this.nearestIdx > 0) { drawPoly(ctx, r, 0, this.nearestIdx * 3, '#164A78', this.cx, this.cy, ox, oy, sc); }
+    drawPoly(ctx, r, this.nearestIdx * 3, r.length - 3, '#159DFF', this.cx, this.cy, ox, oy, sc);
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath();
+    ctx.moveTo(ox - 13, oy + 15); ctx.lineTo(ox, oy - 17); ctx.lineTo(ox + 13, oy + 15); ctx.stroke();
+    drawArrow(ctx, this.curTurnCode, 54, 42);
+    ctx.strokeStyle = '#FF5252'; ctx.lineWidth = 4; ctx.beginPath();
+    ctx.moveTo(352, 66); ctx.lineTo(358, 48); ctx.lineTo(364, 66); ctx.stroke();
+    if (Date.now() - t0 > 250) { this.slowFrames += 1; if (this.slowFrames >= 3 && this.renderLevel > 1) { this.renderLevel -= 1; this.slowFrames = 0; } } else { this.slowFrames = 0; }
   },
-  onResumeMap: function () {
-    this.setView('MAP');
-    var self = this;
-    setTimeout(function () { self.draw(); }, 60);
-  },
+  onSwitchToSim: function () { this.startSim(); },
+  onCycleSpeed: function () { this.speedIdx = (this.speedIdx + 1) % SPEEDS.length; this.simBadgeText = 'SIM ' + SPEEDS[this.speedIdx] + 'x'; },
+  onZoomIn: function () { if (this.scaleIdx < SCALES.length - 1) { this.scaleIdx += 1; this.drawNav(); } },
+  onZoomOut: function () { if (this.scaleIdx > 0) { this.scaleIdx -= 1; this.drawNav(); } },
+  onRecenter: function () { this.cx = this.lastX; this.cy = this.lastY; this.drawNav(); },
+  onOpenControls: function () { this.showGuidance = false; this.showSimBadge = false; this.showAlert = false; this.showCtrl = true; },
+  onResumeMap: function () { this.showCtrl = false; this.showGuidance = true; this.showSimBadge = (this.mode === 'SIM'); var s = this; setTimeout(function () { s.drawNav(); }, 60); },
   onTogglePause: function () {
-    if (this.paused) {
-      this.paused = false;
-      this.ctrlTitle = 'SESSION';
-      this.pauseLabel = 'PAUSE';
-      this.pausedMs += (Date.now() - this.pauseStart);
-    } else {
-      this.paused = true;
-      this.ctrlTitle = 'PAUSED';
-      this.pauseLabel = 'RESUME';
-      this.pauseStart = Date.now();
-    }
+    this.paused = !this.paused;
+    this.ctrlTitle = this.paused ? 'Paused' : 'Session';
+    this.pauseLabel = this.paused ? 'Resume' : 'Pause';
+    if (this.paused) { this.pauseStart = Date.now(); } else { this.pausedMs += Date.now() - this.pauseStart; }
   },
-  onAskFinish: function () {
-    this.setView('CONFIRM');
-  },
-  onCancelFinish: function () {
-    this.setView('CTRL');
-  },
+  onAskFinish: function () { this.showCtrl = false; this.showConfirm = true; },
+  onCancelFinish: function () { this.showConfirm = false; this.showCtrl = true; },
   onConfirmFinish: function () {
-    this.stopGps();
-    var totalMs = Date.now() - this.startTs - this.pausedMs - (this.paused ? (Date.now() - this.pauseStart) : 0);
-    var activeSec = Math.max(0, Math.floor(totalMs / 1000));
-    var distM = Math.max(0, Math.round(this.traveledM));
-    var pct = Math.min(100, Math.round((distM / Math.max(1, DEMO_META.distM)) * 100));
-    this.sumStatus = pct >= 90 ? 'COMPLETED' : 'STOPPED';
-    this.sumTime = fmtTime(activeSec);
-    this.sumDist = fmtDist(distM);
-    this.sumPct = pct + '%';
-    if (distM >= 20 && activeSec > 0) {
-      var paceSec = activeSec / (distM / 1000);
-      this.sumPace = fmtTime(paceSec) + '/km';
-    } else {
-      this.sumPace = '--';
-    }
-    this.setView('SUMMARY');
+    this.stopGps(); this.stopSim();
+    var m = Math.max(0, Math.floor((Date.now() - this.startTs - this.pausedMs - (this.paused ? Date.now() - this.pauseStart : 0)) / 1000));
+    var dm = Math.max(0, Math.round(this.traveledM)), p = Math.min(100, Math.round(dm * 100 / Math.max(1, this.totalDistM)));
+    this.sumRoute = this.routeName; this.sumStatus = (this.mode === 'SIM' ? 'Simulated · ' : '') + (p >= 90 ? 'Completed' : 'Stopped');
+    this.sumTime = fmtT(m); this.sumDist = fmtD(dm, this.unit); this.sumPct = p + '%';
+    this.sumPace = (dm >= 20 && m > 0) ? fmtT(m / (dm / 1000)) + (this.unit === 'IMP' ? '/mi' : '/km') : '--';
+    this.showConfirm = false; this.showCanvas = false; this.showSummary = true;
   },
-  onDone: function () {
-    try { router.replace({ uri: 'pages/index/index' }); } catch (e) {}
-  }
+  onExitHome: function () { this.stopGps(); this.stopSim(); try { router.replace({ uri: 'pages/index/index' }); } catch (e) {} }
 };
-

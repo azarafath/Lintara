@@ -11,81 +11,114 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 16px;
-  padding-bottom: 14px;
 }
 
 .title {
-  width: 340px;
-  height: 36px;
-  font-size: 24px;
+  width: 344px;
+  height: 38px;
+  font-size: 30px;
   color: #FFFFFF;
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .row-card {
-  width: 340px;
-  height: 54px;
-  background-color: #101722;
-  border-radius: 14px;
+  width: 344px;
+  height: 64px;
+  background-color: #101820;
+  border-radius: 18px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding-left: 16px;
-  padding-right: 16px;
-  margin-bottom: 8px;
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-bottom: 10px;
 }
 
 .k {
-  width: 160px;
-  height: 24px;
-  font-size: 16px;
-  color: #A6B1BF;
+  width: 184px;
+  height: 28px;
+  font-size: 20px;
+  color: #FFFFFF;
 }
 
 .v {
-  width: 144px;
-  height: 24px;
-  font-size: 16px;
+  width: 120px;
+  height: 28px;
+  font-size: 20px;
   color: #2196FF;
   text-align: right;
 }
 
-.about-card {
-  width: 340px;
-  height: 112px;
-  background-color: #101722;
-  border-radius: 14px;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 16px;
-  padding-right: 16px;
-  margin-top: 4px;
-  margin-bottom: 12px;
+.btn-row {
+  width: 344px;
+  height: 68px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
 }
 
-.ak {
-  width: 308px;
-  height: 26px;
-  font-size: 18px;
+.btn-sec {
+  width: 166px;
+  height: 64px;
+  border-radius: 32px;
+  background-color: #172334;
   color: #FFFFFF;
-}
-
-.av {
-  width: 308px;
-  height: 22px;
-  font-size: 15px;
-  color: #A6B1BF;
-}
-
-.btn-back {
-  width: 340px;
-  height: 48px;
-  border-radius: 24px;
-  background-color: #182333;
-  color: #FFFFFF;
-  font-size: 18px;
+  font-size: 22px;
   text-align: center;
 }
 
+.btn-back {
+  width: 166px;
+  height: 64px;
+  border-radius: 32px;
+  background-color: #101820;
+  color: #ADB8C7;
+  font-size: 22px;
+  text-align: center;
+}
+
+.btn-back-full {
+  width: 344px;
+  height: 68px;
+  border-radius: 34px;
+  background-color: #172334;
+  color: #FFFFFF;
+  font-size: 24px;
+  text-align: center;
+}
+
+.about-card {
+  width: 344px;
+  height: 176px;
+  background-color: #101820;
+  border-radius: 20px;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 20px;
+  padding-right: 20px;
+  margin-bottom: 18px;
+}
+
+.ab-name {
+  width: 304px;
+  height: 36px;
+  font-size: 24px;
+  color: #FFFFFF;
+}
+
+.ab-tag {
+  width: 304px;
+  height: 28px;
+  font-size: 20px;
+  color: #2196FF;
+  margin-bottom: 8px;
+}
+
+.ab-line {
+  width: 304px;
+  height: 28px;
+  font-size: 18px;
+  color: #ADB8C7;
+}

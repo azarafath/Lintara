@@ -1,25 +1,17 @@
 <stack class="root">
-  <div class="sync-root">
-    <text class="title">SYNC ROUTE</text>
+  <div class="sy-root">
+    <text class="title">Sync routes</text>
     <text class="status" style="color: {{ sc }};">{{ st }}</text>
 
-    <div class="card">
-      <text class="row">PACKAGE: {{ pkgLabel }}</text>
-      <text class="row">PROGRESS: {{ chk }}</text>
-      <text class="row">STORED: {{ wr }}</text>
-      <text class="row">TIME: {{ ms }}</text>
-      <text class="row-warn">INFO: {{ err }}</text>
+    <div class="card" onclick="onNextRoute">
+      <text class="r-name">{{ routeName }}</text>
+      <text class="r-meta">{{ routeMeta }}</text>
+      <text class="r-sub">{{ progressText }}</text>
     </div>
 
-    <div class="btn-row">
-      <text class="btn-sec" onclick="onNextPkg">PICK DEMO</text>
-      <text class="btn-pri" onclick="onDownload">DOWNLOAD</text>
-    </div>
-
-    <div class="btn-row">
-      <text class="btn-del" onclick="onCancel">CANCEL</text>
-      <text class="btn-sec" onclick="onBack">BACK</text>
-    </div>
+    <text class="btn-pri" show="{{ showDl }}" onclick="onDownload">Download</text>
+    <text class="btn-open" show="{{ showOpen }}" onclick="onOpenRoute">Open route</text>
+    <text class="btn-del" show="{{ showCancel }}" onclick="onCancel">Cancel</text>
+    <text class="btn-back" onclick="onBack">Back</text>
   </div>
 </stack>
-

@@ -1,10 +1,10 @@
 <stack class="root">
   <div class="rt-root" show="{{ showList }}">
-    <text class="title">MY ROUTES</text>
+    <text class="title">My routes</text>
 
-    <div class="rt-card" onclick="onOpenDemo">
-      <text class="rt-name">{{ demoName }}</text>
-      <text class="rt-meta">{{ demoMeta }}</text>
+    <div class="rt-card" onclick="onOpenBuiltIn">
+      <text class="rt-name">{{ builtInName }}</text>
+      <text class="rt-meta">{{ builtInMeta }}</text>
     </div>
 
     <div class="rt-card" show="{{ hasSynced }}" onclick="onOpenSynced">
@@ -12,35 +12,29 @@
       <text class="rt-meta">{{ syncMeta }}</text>
     </div>
 
-    <div class="empty-card" show="{{ showEmpty }}">
-      <text class="empty-txt">No extra synced route yet.</text>
-      <text class="empty-sub">Use Sync to download routes.</text>
-    </div>
-
-    <text class="btn-back" onclick="onBackHome">BACK</text>
+    <text class="btn-sync" show="{{ showEmpty }}" onclick="onGoSync">Sync more routes</text>
+    <text class="btn-back" onclick="onBackHome">Back</text>
   </div>
 
   <div class="rt-root" show="{{ showDetail }}">
-    <text class="title">{{ detName }}</text>
+    <text class="det-title">{{ detName }}</text>
     <text class="det-sub">{{ detMeta }}</text>
 
-    <canvas ref="prevCanvas" class="prev-canvas" style="width: 340px; height: 180px;"></canvas>
+    <canvas ref="prevCanvas" class="prev-canvas" style="width: 344px; height: 176px;"></canvas>
 
-    <text class="btn-primary" onclick="onStartSelected">START ROUTE</text>
-
+    <text class="btn-primary" onclick="onStartGps">Start navigation</text>
     <div class="btn-row">
-      <text class="btn-del" show="{{ detDeletable }}" onclick="onAskDelete">DELETE</text>
-      <text class="btn-sec" onclick="onBackList">BACK</text>
+      <text class="btn-sec" onclick="onStartSim">Simulate</text>
+      <text class="btn-sec" show="{{ showBackOnly }}" onclick="onBackList">Back</text>
+      <text class="btn-del" show="{{ detDeletable }}" onclick="onAskDelete">Delete</text>
     </div>
+    <text class="btn-mini-back" show="{{ detDeletable }}" onclick="onBackList">Back to list</text>
   </div>
 
   <div class="rt-root" show="{{ showConfirm }}">
-    <text class="title">DELETE ROUTE?</text>
+    <text class="title">Delete route?</text>
     <text class="det-sub">{{ detName }}</text>
-    <div class="btn-row">
-      <text class="btn-del" onclick="onConfirmDelete">DELETE</text>
-      <text class="btn-sec" onclick="onCancelDelete">CANCEL</text>
-    </div>
+    <text class="btn-del-full" onclick="onConfirmDelete">Delete</text>
+    <text class="btn-back" onclick="onCancelDelete">Cancel</text>
   </div>
 </stack>
-

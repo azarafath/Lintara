@@ -2,31 +2,51 @@ import router from '@system.router';
 import kv from '@system.storage';
 import { DEMO_META } from '../../data/trunojoyo_data.js';
 
+function fmtDist(m, unit) {
+  if (unit === 'IMP') {
+    var mi = m / 1609.34;
+    return mi.toFixed(2) + ' mi';
+  }
+  return (m / 1000).toFixed(2) + ' km';
+}
+
 export default {
   data: {
     routeName: DEMO_META.name,
-    routeMeta: '1.25 km • Offline Ready',
+    routeMeta: '1.24 km · Offline',
     hasHint: false,
-    tapHint: ''
+    hintText: ''
   },
   onShow: function () {
     var self = this;
     this.navigating = false;
     this.hasHint = false;
-    this.tapHint = '';
+    this.hintText = '';
+    this.unit = 'MET';
+    kv.get({
+      key: 'lintara_set_unit',
+      success: function (u) {
+        if (u === 'IMP' || u === 'MET') { self.unit = u; }
+        self.loadActive();
+      },
+      fail: function () { self.loadActive(); }
+    });
+  },
+  loadActive: function () {
+    var self = this;
     kv.get({
       key: 'lintara_active_route',
       success: function (val) {
         if (!val) {
           self.routeName = DEMO_META.name;
-          self.routeMeta = (DEMO_META.distM / 1000).toFixed(2) + ' km • Offline Ready';
+          self.routeMeta = fmtDist(DEMO_META.distM, self.unit) + ' · Offline';
           return;
         }
         try {
           var r = JSON.parse(val);
           if (r && r.name && r.distM) {
             self.routeName = r.name;
-            self.routeMeta = (r.distM / 1000).toFixed(2) + ' km • Offline Ready';
+            self.routeMeta = fmtDist(r.distM, self.unit) + ' · Offline';
           }
         } catch (e) {}
       },
@@ -37,26 +57,26 @@ export default {
     if (this.navigating) { return; }
     this.navigating = true;
     this.hasHint = true;
-    this.tapHint = msg;
+    this.hintText = msg;
     var self = this;
     try {
-      // Lite Wearable (@syscap ArkUI.Lite) supports router.replace(), NOT router.push()!
       router.replace({ uri: uri });
     } catch (e) {
       self.navigating = false;
-      self.tapHint = 'Halaman gagal dibuka';
+      self.hintText = 'Unable to open page';
     }
   },
+  onOpenPreview: function () {
+    this.go('pages/routes/routes', 'Opening route...');
+  },
   onStartNav: function () {
-    this.go('pages/nav/nav', 'Membuka navigasi...');
+    try { kv.set({ key: 'lintara_nav_mode', value: 'GPS' }); } catch (e) {}
+    this.go('pages/nav/nav', 'Opening navigation...');
   },
   onOpenRoutes: function () {
-    this.go('pages/routes/routes', 'Membuka rute...');
+    this.go('pages/routes/routes', 'Opening routes...');
   },
-  onOpenSync: function () {
-    this.go('pages/sync/sync', 'Membuka sinkronisasi...');
-  },
-  onOpenSettings: function () {
-    this.go('pages/settings/settings', 'Membuka pengaturan...');
+  onOpenMenu: function () {
+    this.go('pages/menu/menu', 'Opening menu...');
   }
 };

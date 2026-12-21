@@ -1,20 +1,23 @@
 # Lintara — Project Status
 
-- **Working Name**: **Lintara** (`0.2.1-alpha` Interaction Hotfix) — *Find Your Way.*
-- **Current Phase**: **v0.2.1-alpha Built & Audited (Awaiting Single-Session Physical Test)**
-- **Active Branch**: `fix/mvp-interactions-v0.2.1` (local only)
-- **Exported Integrated HAP**: `exports/Lintara_0.2.1_alpha_MVP.hap` (`275,591` B, `0` CSS/JS warnings, SHA-256 `a16361c2...`)
+- **Working Name**: **Lintara** (`0.3.0-alpha` Major Product & Navigation Overhaul) — *Find Your Way.*
+- **Current Phase**: **v0.3.0-alpha Built & Audited (Awaiting Physical Watch Test)**
+- **Active Branch**: `feature/lintara-v0.3-navigation-overhaul` (local only)
+- **Exported Integrated HAP**: `exports/Lintara_0.3.0_alpha_MVP.hap` (`349,318` B, `0` CSS/JS warnings, SHA-256 `9ceee200...`)
 
-## Independent Multi-Page Bundle Audit (`tools/audit_lite_page_size.py` — ALL OK)
-- `index/index.js` (Home): `10,432` B (`10.19 KiB`)
-- `routes/routes.js` (My Routes / Detail / Delete): `15,604` B (`15.24 KiB`)
-- `sync/sync.js` (Sync Route): `13,667` B (`13.35 KiB`)
-- `nav/nav.js` (OSM Vector Nav + GPS + Controls + Summary): `22,468` B (`21.94 KiB`)
-- `settings/settings.js` (Settings + About/OSM): `6,888` B (`6.73 KiB`)
+## Independent Multi-Page Bundle Audit (`tools/audit_lite_page_size.py` — **PASS**)
+- `index/index.js` (Home): `10,607` B (`10.36 KiB`) — OK
+- `menu/menu.js` (Menu): `4,924` B (`4.81 KiB`) — OK
+- `routes/routes.js` (My Routes + Real-Street Preview + Delete): `24,358` B (`23.79 KiB`) — OK
+- `sync/sync.js` (Clean Catalog Sync): `18,685` B (`18.25 KiB`) — OK
+- `nav/nav.js` (GPS Waiting + Geometric Arrows + Sim `1x/3x/5x/10x` + Zoom/Recenter + Summary): `32,691` B (`31.92 KiB`) — PASS (`<= 32 KiB`)
+- `settings/settings.js` (Settings + `About v0.3.0-alpha`): `10,625` B (`10.38 KiB`) — OK
 
-## v0.2.1-alpha Root Cause Fix
-- Migrated all 9 `ArkUI.Full`-only `router.push()` / `router.back()` calls to `ArkUI.Lite`-supported `router.replace({ uri })` (`tools/audit_mvp_interactions.py`: `26/26` handlers, `0` unsupported calls, `9/9` valid edges — **PASS**).
-- Enlarged Concept 04 launcher icon (`icon.png` / `icon_small.png`, `104×104 px`, symbol bbox `86×94 px`).
+## v0.3.0-alpha Key Deliverables
+- Real OSM `.ltra` v1 catalog (`trunojoyo-short` `1,241 m` / `4` turns / `3,332 B`; `trunojoyo-loop` `1,978 m` / `5` turns / `3,684 B`) + `exports/lintara-v0.3-catalog.zip` (`6,744 B`).
+- Watch `.ltra` v1 decoder (`core/LtraDecoder.js`) verified in Node.js against both binaries + `3/3` negative corruption tests.
+- `tools/audit_mvp_interactions.py`: **PASS** (`44/44` handlers, `0` unsupported `push`/`back`/`clear`, `0` missing returns, `15/15` edges).
+- Desktop Design Review Board: `docs/previews/lintara_v0.3_design_board.png` (`408×480` approximations).
 
 ## Assets, Map Compiler & Web Importer
 - **3×3 Logo Exploration Board**: `docs/branding/lintara_logo_board_3x3.jpg` (Concept 04 cropped to `icon.png` & `icon_small.png`, `104×104 px`).

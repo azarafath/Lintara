@@ -32,6 +32,7 @@
       {
         "pages": [
           "pages/index/index",
+          "pages/menu/menu",
           "pages/routes/routes",
           "pages/sync/sync",
           "pages/nav/nav",
