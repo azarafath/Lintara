@@ -79,10 +79,12 @@
 }
 
 .turn-dist {
-  width: 112px;
+  width: 94px;
   height: 54px;
   font-size: 46px;
   color: #FFFFFF;
+  text-align: right;
+  margin-right: 4px;
 }
 
 .turn-unit {

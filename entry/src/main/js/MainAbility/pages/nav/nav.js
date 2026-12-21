@@ -93,7 +93,7 @@ export default {
     this.mode = 'GPS'; this.hasFix = false; this.paused = false; this.autoRecenter = true;
     this.autoR = true; this.detail = 'STANDARD'; this.vibeOn = true; this.unit = 'MET';
     this.scaleIdx = 1; this.speedIdx = 1; this.cx = 0; this.cy = 0; this.lastX = 0; this.lastY = 0;
-    this.traveledM = 0; this.nearestIdx = 0; this.curTurnCode = 0; this.lastAl = -1;
+    this.traveledM = 0; this.nearestIdx = 0; this.curTurnCode = 0; this.lastAl = -1; this.hdg = -Math.PI / 2;
     this.offAt = 0; this.simDistM = 0; this.simTimer = null; this.gpsActive = false;
     this.startTs = Date.now(); this.pausedMs = 0; this.pauseStart = 0; this.renderLevel = 3; this.slowFrames = 0;
     var s = this;
@@ -157,7 +157,7 @@ export default {
           if (!s.hasFix) { s.hasFix = true; s.showWait = false; s.showGuidance = true; s.cx = lx; s.cy = ly; }
           if (!s.paused) {
             var st = Math.sqrt((lx - s.lastX) * (lx - s.lastX) + (ly - s.lastY) * (ly - s.lastY));
-            if (st >= 2 && st < 120) { s.traveledM += st; }
+            if (st >= 2 && st < 120) { s.traveledM += st; s.hdg = Math.atan2(-(ly - s.lastY), lx - s.lastX); }
             s.lastX = lx; s.lastY = ly;
           }
           if (s.autoR && Math.sqrt((lx - s.cx) * (lx - s.cx) + (ly - s.cy) * (ly - s.cy)) >= 15) { s.cx = lx; s.cy = ly; }
@@ -185,7 +185,8 @@ export default {
     for (i = 0; i < r.length - 3; i += 3) {
       if (this.simDistM >= r[i + 2] && this.simDistM <= r[i + 5]) {
         var f = (r[i + 5] > r[i + 2]) ? ((this.simDistM - r[i + 2]) / (r[i + 5] - r[i + 2])) : 0;
-        px = r[i] + (r[i + 3] - r[i]) * f; py = r[i + 1] + (r[i + 4] - r[i + 1]) * f; break;
+        px = r[i] + (r[i + 3] - r[i]) * f; py = r[i + 1] + (r[i + 4] - r[i + 1]) * f;
+        this.hdg = Math.atan2(-(r[i + 4] - r[i + 1]), r[i + 3] - r[i]); break;
       }
     }
     if (this.simDistM >= this.totalDistM && r.length >= 3) { px = r[r.length - 3]; py = r[r.length - 2]; }
@@ -243,8 +244,11 @@ export default {
     if (lv >= 2) { drawSegs(ctx, this.segsArr, true, '#505C69', 3, this.cx, this.cy, ox, oy, sc, w, h); }
     if (this.nearestIdx > 0) { drawPoly(ctx, r, 0, this.nearestIdx * 3, '#164A78', this.cx, this.cy, ox, oy, sc); }
     drawPoly(ctx, r, this.nearestIdx * 3, r.length - 3, '#159DFF', this.cx, this.cy, ox, oy, sc);
+    var a = this.hdg, cs = Math.cos(a), sn = Math.sin(a);
     ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath();
-    ctx.moveTo(ox - 13, oy + 15); ctx.lineTo(ox, oy - 17); ctx.lineTo(ox + 13, oy + 15); ctx.stroke();
+    ctx.moveTo(ox - 14 * cs + 13 * sn, oy - 14 * sn - 13 * cs);
+    ctx.lineTo(ox + 17 * cs, oy + 17 * sn);
+    ctx.lineTo(ox - 14 * cs - 13 * sn, oy - 14 * sn + 13 * cs); ctx.stroke();
     drawArrow(ctx, this.curTurnCode, 54, 42);
     ctx.strokeStyle = '#FF5252'; ctx.lineWidth = 4; ctx.beginPath();
     ctx.moveTo(352, 66); ctx.lineTo(358, 48); ctx.lineTo(364, 66); ctx.stroke();
