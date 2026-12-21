@@ -1,6 +1,7 @@
 <stack class="root">
   <div class="menu-root">
     <text class="title">Menu</text>
+    <text class="item" onclick="onExplore">Explore map</text>
     <text class="item" onclick="onSync">Sync routes</text>
     <text class="item" onclick="onSim">Simulation</text>
     <text class="item" onclick="onSettings">Settings</text>

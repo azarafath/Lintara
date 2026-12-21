@@ -5,6 +5,7 @@ import kv from '@system.storage';
 import vibrator from '@system.vibrator';
 import brightness from '@system.brightness';
 import { DEMO_META, DEMO_ROUTE, DEMO_SEGS, DEMO_TURNS } from '../../data/trunojoyo_data.js';
+import { BLDG_HAT, BLDG_OUT } from '../../data/trunojoyo_bldgs.js';
 
 var EARTH_R = 6371000, SPEEDS = [1, 3, 5, 10], SCALES = [0.5, 0.8, 1.15, 1.6];
 
@@ -56,7 +57,7 @@ function drawArrow(ctx, c, ax, ay, col) {
 
 export default {
   data: {
-    showCanvas: true, showWait: true, showGuidance: false, showSimBadge: false,
+    showCanvas: true, showWait: true, showGuidance: false, showExplore: false, showSimBadge: false,
     showCtrl: false, showConfirm: false, showSummary: false,
     simBadgeText: 'SIM 3x', turnDistNum: '--', turnDistUnit: 'm', turnCol: '#FFFFFF', remText: '1.2 km left',
     ctrlTitle: 'Session', pauseLabel: 'Pause',
@@ -110,8 +111,9 @@ export default {
     kv.get({
       key: 'lintara_nav_mode',
       success: function (m) {
-        s.remText = fmtD(s.totalDistM, s.unit) + ' left';
-        if (m === 'SIM') { s.startSim(); } else { s.showWait = true; s.showGuidance = false; s.showSimBadge = false; s.drawOverview(); s.startGps(); }
+        if (m === 'SIM') { s.startSim(); }
+        else if (m === 'MAP') { s.mode = 'MAP'; s.showWait = false; s.showGuidance = false; s.showExplore = true; s.showSimBadge = false; s.remText = 'Explore map'; s.drawNav(); s.startGps(); }
+        else { s.remText = fmtD(s.totalDistM, s.unit) + ' left'; s.showWait = true; s.showGuidance = false; s.showSimBadge = false; s.drawOverview(); s.startGps(); }
       },
       fail: function () { s.drawOverview(); s.startGps(); }
     });
@@ -123,19 +125,19 @@ export default {
       geolocation.subscribe({
         coordType: 'wgs84',
         success: function (p) {
-          if (s.mode !== 'GPS' || !p || typeof p.latitude !== 'number' || typeof p.longitude !== 'number') { return; }
+          if ((s.mode !== 'GPS' && s.mode !== 'MAP') || !p || typeof p.latitude !== 'number' || typeof p.longitude !== 'number') { return; }
           if (Math.abs(p.latitude) > 90 || Math.abs(p.longitude) > 180) { return; }
           var lx = (p.longitude - s.oLon) * Math.PI / 180 * EARTH_R * Math.cos(s.oLat * Math.PI / 180);
           var ly = (p.latitude - s.oLat) * Math.PI / 180 * EARTH_R;
-          if (!s.hasFix) { s.hasFix = true; s.showWait = false; s.showGuidance = true; }
+          if (!s.hasFix) { s.hasFix = true; if (s.mode === 'GPS') { s.showWait = false; s.showGuidance = true; } }
           if (!s.paused) {
             var st = Math.sqrt((lx - s.lastX) * (lx - s.lastX) + (ly - s.lastY) * (ly - s.lastY));
             if (st >= 2 && st < 120) { s.traveledM += st; s.hdg = Math.atan2(ly - s.lastY, lx - s.lastX); }
             s.lastX = lx; s.lastY = ly;
           }
           s.cx = lx; s.cy = ly;
-          s.update(lx, ly);
-          if (s.showGuidance) { s.drawNav(); }
+          if (s.mode === 'GPS') { s.update(lx, ly); if (s.showGuidance) { s.drawNav(); } }
+          else { s.drawNav(); }
         }
       });
     } catch (e) { this.gpsActive = false; }
@@ -224,10 +226,30 @@ export default {
   drawNav: function () {
     var el = this.$refs.navCanvas, ctx = el && el.getContext ? el.getContext('2d') : null;
     if (!ctx) { return; }
-    var w = 408, h = 480, ox = 204, oy = 328, sc = SCALES[this.scaleIdx], i;
-    // Rotate world so movement heading points straight UP (Heading-Up Garmin style!)
-    var rot = Math.PI / 2 - this.hdg, cs = Math.cos(rot), sn = Math.sin(rot);
+    var w = 408, h = 480, ox = 204, oy = (this.mode === 'MAP' ? 240 : 328), sc = SCALES[this.scaleIdx], i;
+    // Rotate world so movement heading points straight UP (North-Up in free Explore mode!)
+    var rot = (this.mode === 'MAP' ? 0 : (Math.PI / 2 - this.hdg)), cs = Math.cos(rot), sn = Math.sin(rot);
     ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+
+    // 1. Suunto-inspired real OSM building footprints (pure stroke + hatch, NO fill() polygons!)
+    if (this.detail !== 'LOW') {
+      ctx.strokeStyle = '#18344E'; ctx.lineWidth = 4; ctx.beginPath();
+      for (i = 0; i < BLDG_HAT.length; i += 4) {
+        var h1 = toScr(BLDG_HAT[i], BLDG_HAT[i + 1], this.cx, this.cy, sc, cs, sn, ox, oy);
+        var h2 = toScr(BLDG_HAT[i + 2], BLDG_HAT[i + 3], this.cx, this.cy, sc, cs, sn, ox, oy);
+        if (Math.max(h1[0], h2[0]) < -10 || Math.min(h1[0], h2[0]) > w + 10 || Math.max(h1[1], h2[1]) < -10 || Math.min(h1[1], h2[1]) > h + 10) { continue; }
+        ctx.moveTo(h1[0], h1[1]); ctx.lineTo(h2[0], h2[1]);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#2B5B84'; ctx.lineWidth = 2; ctx.beginPath();
+      for (i = 0; i < BLDG_OUT.length; i += 4) {
+        var o1 = toScr(BLDG_OUT[i], BLDG_OUT[i + 1], this.cx, this.cy, sc, cs, sn, ox, oy);
+        var o2 = toScr(BLDG_OUT[i + 2], BLDG_OUT[i + 3], this.cx, this.cy, sc, cs, sn, ox, oy);
+        if (Math.max(o1[0], o2[0]) < -10 || Math.min(o1[0], o2[0]) > w + 10 || Math.max(o1[1], o2[1]) < -10 || Math.min(o1[1], o2[1]) > h + 10) { continue; }
+        ctx.moveTo(o1[0], o1[1]); ctx.lineTo(o2[0], o2[1]);
+      }
+      ctx.stroke();
+    }
 
     var showMinor = (this.detail !== 'LOW');
     if (showMinor) {
@@ -251,41 +273,45 @@ export default {
     }
     ctx.stroke();
 
-    // Active blue route (#2196FF) + muted completed (#1A4E7A)
-    var r = this.routeArr, p;
-    if (this.nearestIdx > 0) {
-      ctx.strokeStyle = '#1A4E7A'; ctx.lineWidth = 6; ctx.beginPath();
-      for (i = 0; i <= this.nearestIdx * 3; i += 3) {
+    // Active blue route (#2196FF) + muted completed (#1A4E7A) (hidden in free Explore mode!)
+    if (this.mode !== 'MAP') {
+      var r = this.routeArr, p;
+      if (this.nearestIdx > 0) {
+        ctx.strokeStyle = '#1A4E7A'; ctx.lineWidth = 6; ctx.beginPath();
+        for (i = 0; i <= this.nearestIdx * 3; i += 3) {
+          p = toScr(r[i], r[i + 1], this.cx, this.cy, sc, cs, sn, ox, oy);
+          if (i === 0) { ctx.moveTo(p[0], p[1]); } else { ctx.lineTo(p[0], p[1]); }
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#2196FF'; ctx.lineWidth = 6; ctx.beginPath();
+      for (i = this.nearestIdx * 3; i < r.length; i += 3) {
         p = toScr(r[i], r[i + 1], this.cx, this.cy, sc, cs, sn, ox, oy);
-        if (i === 0) { ctx.moveTo(p[0], p[1]); } else { ctx.lineTo(p[0], p[1]); }
+        if (i === this.nearestIdx * 3) { ctx.moveTo(p[0], p[1]); } else { ctx.lineTo(p[0], p[1]); }
       }
       ctx.stroke();
     }
-    ctx.strokeStyle = '#2196FF'; ctx.lineWidth = 6; ctx.beginPath();
-    for (i = this.nearestIdx * 3; i < r.length; i += 3) {
-      p = toScr(r[i], r[i + 1], this.cx, this.cy, sc, cs, sn, ox, oy);
-      if (i === this.nearestIdx * 3) { ctx.moveTo(p[0], p[1]); } else { ctx.lineTo(p[0], p[1]); }
-    }
-    ctx.stroke();
 
     // Off-route red guide line back to route (Garmin style!)
-    if (this.isOff && this.offPt) {
+    if (this.mode === 'GPS' && this.isOff && this.offPt) {
       var tp = toScr(this.offPt[0], this.offPt[1], this.cx, this.cy, sc, cs, sn, ox, oy);
       ctx.strokeStyle = '#FF5252'; ctx.lineWidth = 4; ctx.beginPath();
       ctx.moveTo(ox, oy); ctx.lineTo(tp[0], tp[1]); ctx.stroke();
       ctx.fillStyle = '#FF5252'; ctx.fillRect(tp[0] - 5, tp[1] - 5, 10, 10);
     }
 
-    // White upward navigation arrow (centered in Heading-Up view!)
+    // White upward navigation arrow (only when locked/simulating/explore!)
     ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.beginPath();
     ctx.moveTo(ox - 12, oy + 16); ctx.lineTo(ox, oy - 16); ctx.lineTo(ox + 12, oy + 16);
     ctx.moveTo(ox, oy - 16); ctx.lineTo(ox, oy + 10); ctx.stroke();
 
-    // Top geometric turn arrow + yellow approach progress bar (Garmin style!)
-    drawArrow(ctx, this.isOff ? 0 : this.curTurnCode, 120, 48, this.turnCol);
-    if (!this.isOff) {
-      ctx.fillStyle = '#3A3F45'; ctx.fillRect(102, 82, 204, 6);
-      ctx.fillStyle = '#F5D000'; ctx.fillRect(102, 82, Math.max(8, Math.round(204 * this.turnProg)), 6);
+    // Top geometric turn arrow + yellow approach progress bar (hidden in Explore mode!)
+    if (this.mode !== 'MAP') {
+      drawArrow(ctx, this.isOff ? 0 : this.curTurnCode, 120, 48, this.turnCol);
+      if (!this.isOff) {
+        ctx.fillStyle = '#3A3F45'; ctx.fillRect(102, 82, 204, 6);
+        ctx.fillStyle = '#F5D000'; ctx.fillRect(102, 82, Math.max(8, Math.round(204 * this.turnProg)), 6);
+      }
     }
 
     // Compass red needle pointing toward actual North!
@@ -297,8 +323,8 @@ export default {
   onCycleSpeed: function () { this.speedIdx = (this.speedIdx + 1) % SPEEDS.length; this.simBadgeText = 'SIM ' + SPEEDS[this.speedIdx] + 'x'; },
   onZoomIn: function () { if (this.scaleIdx < SCALES.length - 1) { this.scaleIdx += 1; this.drawNav(); } },
   onZoomOut: function () { if (this.scaleIdx > 0) { this.scaleIdx -= 1; this.drawNav(); } },
-  onOpenControls: function () { this.showGuidance = false; this.showSimBadge = false; this.showCtrl = true; },
-  onResumeMap: function () { this.showCtrl = false; this.showGuidance = true; this.showSimBadge = (this.mode === 'SIM'); var s = this; setTimeout(function () { s.drawNav(); }, 60); },
+  onOpenControls: function () { this.showGuidance = false; this.showExplore = false; this.showSimBadge = false; this.showCtrl = true; },
+  onResumeMap: function () { this.showCtrl = false; this.showExplore = (this.mode === 'MAP'); this.showGuidance = (this.mode !== 'MAP'); this.showSimBadge = (this.mode === 'SIM'); var s = this; setTimeout(function () { s.drawNav(); }, 60); },
   onTogglePause: function () {
     this.paused = !this.paused; this.ctrlTitle = this.paused ? 'Paused' : 'Session'; this.pauseLabel = this.paused ? 'Resume' : 'Pause';
     if (this.paused) { this.pauseStart = Date.now(); } else { this.pausedMs += Date.now() - this.pauseStart; }

@@ -24,8 +24,9 @@
   <!-- NORTH LABEL (RIGHT SIDE) -->
   <text class="north-lbl" show="{{ showGuidance }}">N</text>
 
-  <!-- MINIMAL FLOATING BOTTOM DISTANCE (TAP FOR MENU) -->
+  <!-- MINIMAL FLOATING BOTTOM DISTANCE / EXPLORE (TAP FOR MENU) -->
   <text class="rem-txt" show="{{ showGuidance }}" onclick="onOpenControls">{{ remText }}</text>
+  <text class="rem-txt" show="{{ showExplore }}" onclick="onOpenControls">Explore map</text>
 
   <!-- SESSION CONTROLS -->
   <div class="ov-root" show="{{ showCtrl }}">
