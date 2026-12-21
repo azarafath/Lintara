@@ -66,6 +66,7 @@ export default {
     this.hdg = Math.PI / 2; this.offX = 0; this.offY = 0; this.isOff = false; this.offAt = 0;
     this.simDistM = 0; this.simTimer = null; this.gpsActive = false; this.destroyed = false;
     this.lastDrawX = -9999; this.lastDrawY = -9999; this.lastDrawH = -99; this.lastDrawT = -1;
+    this.drawCount = 0; this.totalDraws = 0; this.lastDrawTs = 0; this.recycling = false; this.recycleTimer = null;
     this.ctx = null; this.startTs = Date.now(); this.pausedMs = 0; this.pauseStart = 0;
     var s = this;
     kv.get({ key: 'lintara_set_detail', success: function (v) { if (v) { s.detail = v; } } });
@@ -76,7 +77,7 @@ export default {
   },
   onDestroy: function () {
     this.destroyed = true; this.ctx = null;
-    this.stopGps(); this.stopSim();
+    this.stopGps(); this.stopSim(); this.stopRecycle();
     try { brightness.setKeepScreenOn({ keepScreenOn: false }); } catch (e) {}
   },
   getCtx: function () {
@@ -159,15 +160,37 @@ export default {
     this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 100);
   },
   stopSim: function () { if (this.simTimer !== null) { clearTimeout(this.simTimer); this.simTimer = null; } },
+  stopRecycle: function () { if (this.recycleTimer !== null) { clearTimeout(this.recycleTimer); this.recycleTimer = null; } this.recycling = false; },
+  // Destroy & recreate <canvas> node via HML `if` so firmware flushes its
+  // native CanvasRenderingContext2D instruction queue before the ~13-draw limit.
+  recycleCanvas: function () {
+    if (this.destroyed || this.recycling) { return; }
+    var s = this;
+    this.recycling = true; this.ctx = null; this.showCanvas = false;
+    this.recycleTimer = setTimeout(function () {
+      s.recycleTimer = null;
+      if (s.destroyed) { s.recycling = false; return; }
+      s.showCanvas = true;
+      s.recycleTimer = setTimeout(function () {
+        s.recycleTimer = null;
+        s.recycling = false; s.drawCount = 0; s.lastDrawX = -9999;
+        if (!s.destroyed && (s.showGuidance || s.showExplore)) { s.maybeDraw(true); }
+      }, 90);
+    }, 90);
+  },
   // Cooperative setTimeout (NEVER overlaps frames or floods JerryScript GC!)
   maybeDraw: function (force) {
+    if (this.destroyed || this.recycling || !this.showCanvas) { return; }
+    var now = Date.now();
     var dx = this.cx - this.lastDrawX, dy = this.cy - this.lastDrawY;
     var dh = Math.abs(this.hdg - this.lastDrawH);
     if (dh > Math.PI) { dh = 2 * Math.PI - dh; }
-    // Firmware Canvas 2D command buffer leaks after ~16-20 full redraws:
-    // update HML text every tick, redraw Canvas only on meaningful move/turn/zoom!
+    if (!force && (now - this.lastDrawTs) < 3000) { return; }
     if (!force && (dx * dx + dy * dy) < 1225 && dh < 0.35 && this.curTurnCode === this.lastDrawT) { return; }
+    if (this.drawCount >= 4) { this.recycleCanvas(); return; }
     this.lastDrawX = this.cx; this.lastDrawY = this.cy; this.lastDrawH = this.hdg; this.lastDrawT = this.curTurnCode;
+    this.lastDrawTs = now; this.drawCount += 1; this.totalDraws += 1;
+    if (this.mode === 'SIM') { this.simBadgeText = 'SIM ' + SPEEDS[this.speedIdx] + 'x · D' + this.totalDraws; }
     try { this.drawNav(); } catch (e) {}
   },
   stepSim: function () {
@@ -343,7 +366,7 @@ export default {
   onAskFinish: function () { this.showCtrl = false; this.showConfirm = true; },
   onCancelFinish: function () { this.showConfirm = false; this.showCtrl = true; },
   onConfirmFinish: function () {
-    this.stopGps(); this.stopSim();
+    this.stopGps(); this.stopSim(); this.stopRecycle();
     var m = Math.max(0, Math.floor((Date.now() - this.startTs - this.pausedMs - (this.paused ? Date.now() - this.pauseStart : 0)) / 1000));
     var dm = Math.max(0, Math.round(this.traveledM)), p = Math.min(100, Math.round(dm * 100 / Math.max(1, this.totalDistM)));
     this.sumRoute = this.routeName; this.sumStatus = (this.mode === 'SIM' ? 'Simulated · ' : '') + (p >= 90 ? 'Completed' : 'Stopped');
@@ -351,5 +374,5 @@ export default {
     this.sumPace = (dm >= 20 && m > 0) ? fmtT(m / (dm / 1000)) + (this.unit === 'IMP' ? '/mi' : '/km') : '--';
     this.showConfirm = false; this.showCanvas = false; this.showSummary = true;
   },
-  onExitHome: function () { this.destroyed = true; this.ctx = null; this.stopGps(); this.stopSim(); try { brightness.setKeepScreenOn({ keepScreenOn: false }); } catch (e) {} try { router.replace({ uri: 'pages/index/index' }); } catch (e2) {} }
+  onExitHome: function () { this.destroyed = true; this.ctx = null; this.stopGps(); this.stopSim(); this.stopRecycle(); try { brightness.setKeepScreenOn({ keepScreenOn: false }); } catch (e) {} try { router.replace({ uri: 'pages/index/index' }); } catch (e2) {} }
 };

@@ -1,6 +1,6 @@
 <stack class="root">
   <!-- FULL-BLEED AMOLED NAVIGATION CANVAS -->
-  <canvas ref="navCanvas" class="nav-canvas" show="{{ showCanvas }}" style="width: 408px; height: 480px;"></canvas>
+  <canvas ref="navCanvas" class="nav-canvas" if="{{ showCanvas }}" style="width: 408px; height: 480px;"></canvas>
 
   <!-- GPS WAITING (NO FAKE ARROW OR CHEVRON!) -->
   <div class="wait-top" show="{{ showWait }}">
