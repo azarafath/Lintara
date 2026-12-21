@@ -161,8 +161,9 @@ export default {
   stepSim: function () {
     if (this.destroyed || this.mode !== 'SIM') { return; }
     var s = this;
+    var stepM = (this.mode === 'SIM') ? (4.5 * SPEEDS[this.speedIdx]) : 0;
     if (!this.paused && this.showGuidance) {
-      this.simDistM = Math.min(this.totalDistM, this.simDistM + 4.5 * SPEEDS[this.speedIdx]);
+      this.simDistM = Math.min(this.totalDistM, this.simDistM + stepM);
       this.traveledM = this.simDistM;
       var r = this.routeArr, px = r[0], py = r[1], i;
       for (i = 0; i < r.length - 3; i += 3) {
@@ -177,7 +178,7 @@ export default {
       this.update(px, py); this.drawNav();
       if (this.simDistM >= this.totalDistM) { return; }
     }
-    this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 1500);
+    this.simTimer = setTimeout(function () { s.simTimer = null; s.stepSim(); }, 2500);
   },
   update: function (px, py) {
     var r = this.routeArr, bi = this.nearestIdx, bd = 999999, i;
@@ -233,16 +234,16 @@ export default {
     var w = 408, h = 480, ox = 204, oy = (this.mode === 'MAP' ? 240 : 328), sc = SCALES[this.scaleIdx];
     var rot = (this.mode === 'MAP' ? 0 : (Math.PI / 2 - this.hdg)), cs = Math.cos(rot), sn = Math.sin(rot);
     var cx = this.cx, cy = this.cy, i, rx, ry, x1, y1, x2, y2, bw, bh;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h);
 
-    // 1. Solid blue-slate landmark buildings (ultra-light fillRect, NO polygon fill()!)
+    // 1. Solid blue-slate landmark buildings (tight viewport cull -> ~3-5 fillRects!)
     if (this.detail !== 'LOW') {
       ctx.fillStyle = '#18324C';
       for (i = 0; i < BLDG_BOX.length; i += 4) {
         rx = BLDG_BOX[i] - cx; ry = BLDG_BOX[i + 1] - cy;
         x1 = ox + (rx * cs - ry * sn) * sc; y1 = oy - (rx * sn + ry * cs) * sc;
         bw = Math.max(8, BLDG_BOX[i + 2] * sc); bh = Math.max(8, BLDG_BOX[i + 3] * sc);
-        if (x1 + bw < 0 || x1 - bw > w || y1 + bh < 0 || y1 - bh > h) { continue; }
+        if (x1 + bw * 0.5 < 0 || x1 - bw * 0.5 > w || y1 + bh * 0.5 < 0 || y1 - bh * 0.5 > h) { continue; }
         ctx.fillRect(x1 - bw * 0.5, y1 - bh * 0.5, bw, bh);
       }
     }
