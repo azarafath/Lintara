@@ -30,3 +30,8 @@ onReady() -> canvasReady = true ────────────────
 
 ## Target Production Architecture (Introduced Incrementally in Phases 2–8)
 Additional modules (`LocationAdapter`, `ProjectionEngine`, `TileCache`, `RouteMatcher`, `CueEngine`, `PerformanceMonitor`, `SessionManager`) will **only** be added when their respective phases begin.
+
+## Lite Wearable Packaging Constraint (Error 34 Guard)
+- Every compiled JS page in `loader_out_lite/default/js/MainAbility/pages/` is **unminified**.
+- Internal budget (`tools/audit_lite_page_size.py`): `<= 28 KiB` preferred, `<= 32 KiB` max target, `> 36 KiB` warning, `48 KB` Huawei documented Error 34 limit.
+- Keep heavy diagnostics, cloud sync, and active navigation isolated on separate pages or separate diagnostic builds so no single compiled page approaches the `48 KB` cliff.

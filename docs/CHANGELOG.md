@@ -1,5 +1,15 @@
 # Lintara — Changelog
 
+## [0.1.0-alpha — Error 34 Page Size Hotfix] - 2026-12-21
+### Fixed
+- Investigated `Installation failed: 34. Internal error.` on `LiveTransfer.hap` (`index.js` = `44,589` B unminified across 11 webpack modules, near Huawei's documented `48 KB` single JS page limit).
+- Added `tools/audit_lite_page_size.py` enforcing `<= 28 KiB` preferred / `<= 32 KiB` max internal target / `> 36 KiB` warn.
+- Split diagnostic builds into two minimal single-file ES5 HAPs (`0` CSS/JS warnings):
+  - `exports/Lintara_0.1.0_Phase1_5B2_HTTPProbe.hap` (`160,902` B, `index.js` = `8,847` B / `8.64 KiB`).
+  - `exports/Lintara_0.1.0_Phase1_5B2_TransferLite.hap` (`189,574` B, `index.js` = `19,719` B / `19.26 KiB`, `M`/`L`/`XL` profiles, `1K/4K/16K/32K/64K` sizes, full CRC32 + Base64 + offline metadata verification).
+- Created `docs/ERROR_34_INVESTIGATION.md` and `docs/LITEWEARABLE_SIZE_BUDGET.md`; updated `KNOWN_LIMITATIONS.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md`.
+- Restored default static navigation UI (`pages/index/`) after exports.
+
 ## [0.1.0-alpha — Phase 1.5B.2 Deployment Integration] - 2026-12-21
 ### Changed
 - Updated `core/TransferConfig.js` `BASE_URL` to live custom domain `https://lintara.azf.my.id` (no trailing slash).
