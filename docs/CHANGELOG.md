@@ -4,7 +4,7 @@
 ### Changed
 - Updated `core/TransferConfig.js` `BASE_URL` to live custom domain `https://lintara.azf.my.id` (no trailing slash).
 - Hardened `core/TransferEngine.js`: `joinUrl()` path joining, `checkHealth()` (`/health.txt` -> `LINTARA_OK`), per-chunk live progress emit, `PROMOTE_FAIL` status distinction (never overwrites `FINAL_URI` metadata on failed move), and `@system.storage` metadata persistence (`lintara_transfer_meta`) for post-restart offline CRC32 verification.
-- Added `tools/transfer-test-server/scripts/verify_remote.py` and `docs/REMOTE_FIXTURE_VALIDATION.md` (live audit caught partial upload: `health=PASS`, `probes=0/6`, `manifests=12/30`, `chunks=215/661`, `neg=6/6`).
+- Added `tools/transfer-test-server/scripts/verify_remote.py` and `docs/REMOTE_FIXTURE_VALIDATION.md` (after full redeploy: **100% PASS** — `health=PASS`, `probes=6/6`, `manifests=30/30`, `chunks=661/661`, `neg=6/6`).
 - Rebuilt isolated `exports/Lintara_0.1.0_Phase1_5B2_LiveTransfer.hap` (`234,631` bytes, `31 s 670 ms`, `0` CSS/JS warnings, compiled bundle verified `live=1 placeholder=0`) and restored default `pages/index/`.
 - Updated `TRANSFER_PHYSICAL_TEST.md` (Stages A–H button-by-button), `TRANSFER_TEST_SERVER.md`, `TRANSFER_PROTOCOL.md`, `TRANSFER_BENCHMARK.md`, and `PROJECT_STATUS.md`.
 

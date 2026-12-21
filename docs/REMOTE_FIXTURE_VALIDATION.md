@@ -1,28 +1,24 @@
 # Lintara — Remote Fixture Validation Report
 
 - **Base URL**: `https://lintara.azf.my.id`
-- **Overall Result**: **PARTIAL / FAIL**
-- **Elapsed**: `63.2 s`
-- **Health Check (`/health.txt`)**: **PASS** (HTTP `200`, `10` B, body `LINTARA_OK`, `343` ms)
-- **HTTP Probes Verified**: `0/6`
-- **Manifests Verified (full chunk reconstruction + CRC32)**: `12/30`
-- **Payload Chunks Verified**: `215/661`
+- **Overall Result**: **PASS**
+- **Elapsed**: `77.4 s`
+- **Health Check (`/health.txt`)**: **PASS** (HTTP `200`, `10` B, body `LINTARA_OK`, `577` ms)
+- **HTTP Probes Verified**: `6/6`
+- **Manifests Verified (full chunk reconstruction + CRC32)**: `30/30`
+- **Payload Chunks Verified**: `661/661`
 - **Negative Fixtures Verified**: `6/6`
-
-> [!WARNING]
-> **Partial deployment detected on the live server.** Missing files return HTTP `404` (`text/html`).
-> Re-deploying the complete `exports/lintara-transfer-fixtures.zip` (`763,010` B) will resolve all missing probes/chunks.
 
 ## HTTP Size Probes
 
 | Size (B) | HTTP | Content-Type | Actual (B) | CRC32 | Latency (ms) | Result |
 |---|---|---|---|---|---|---|
-| 256 | 404 | `text/html; charset=utf-8` | 3449 | `-` | 266 | **FAIL** |
-| 512 | 404 | `text/html; charset=utf-8` | 3449 | `-` | 281 | **FAIL** |
-| 1024 | 404 | `text/html; charset=utf-8` | 3449 | `-` | 264 | **FAIL** |
-| 2048 | 404 | `text/html; charset=utf-8` | 3449 | `-` | 266 | **FAIL** |
-| 4096 | 404 | `text/html; charset=utf-8` | 3449 | `-` | 266 | **FAIL** |
-| 8192 | 404 | `text/html; charset=utf-8` | 3449 | `-` | 281 | **FAIL** |
+| 256 | 200 | `text/plain; charset=UTF-8` | 256 | `a0612f75` | 608 | **PASS** |
+| 512 | 200 | `text/plain; charset=UTF-8` | 512 | `b709ddf4` | 547 | **PASS** |
+| 1024 | 200 | `text/plain; charset=UTF-8` | 1024 | `969aa8d4` | 577 | **PASS** |
+| 2048 | 200 | `text/plain; charset=UTF-8` | 2048 | `50d7a07e` | 563 | **PASS** |
+| 4096 | 200 | `text/plain; charset=UTF-8` | 4096 | `a23b66df` | 561 | **PASS** |
+| 8192 | 200 | `text/plain; charset=UTF-8` | 8192 | `b282f5ab` | 359 | **PASS** |
 
 ## Package Manifests & Chunk Reconstruction
 
@@ -40,24 +36,24 @@
 | `test-1k-xxl` | 200 | 1/1 | 1024 | 1024 | `d6aad030` | `d6aad030` | **PASS** |  |
 | `test-32k-l` | 200 | 22/22 | 32768 | 32768 | `93f59e25` | `93f59e25` | **PASS** |  |
 | `test-32k-m` | 200 | 43/43 | 32768 | 32768 | `93f59e25` | `93f59e25` | **PASS** |  |
-| `test-32k-s` | 200 | 57/86 | 32768 | 21888 | `93f59e25` | `206781ec` | **FAIL** | 29 chunk(s) 404/HTML |
-| `test-32k-xl` | 200 | 0/11 | 32768 | 0 | `93f59e25` | `-` | **FAIL** | 11 chunk(s) 404/HTML |
-| `test-32k-xxl` | 200 | 0/6 | 32768 | 0 | `93f59e25` | `-` | **FAIL** | 6 chunk(s) 404/HTML |
-| `test-4k-l` | 200 | 0/3 | 4096 | 0 | `8820f50b` | `-` | **FAIL** | 3 chunk(s) 404/HTML |
-| `test-4k-m` | 200 | 0/6 | 4096 | 0 | `8820f50b` | `-` | **FAIL** | 6 chunk(s) 404/HTML |
-| `test-4k-s` | 200 | 0/11 | 4096 | 0 | `8820f50b` | `-` | **FAIL** | 11 chunk(s) 404/HTML |
-| `test-4k-xl` | 200 | 0/2 | 4096 | 0 | `8820f50b` | `-` | **FAIL** | 2 chunk(s) 404/HTML |
-| `test-4k-xxl` | 200 | 0/1 | 4096 | 0 | `8820f50b` | `-` | **FAIL** | 1 chunk(s) 404/HTML |
-| `test-64k-l` | 200 | 0/43 | 65536 | 0 | `d031aa66` | `-` | **FAIL** | 43 chunk(s) 404/HTML |
-| `test-64k-m` | 200 | 0/86 | 65536 | 0 | `d031aa66` | `-` | **FAIL** | 86 chunk(s) 404/HTML |
-| `test-64k-s` | 200 | 0/171 | 65536 | 0 | `d031aa66` | `-` | **FAIL** | 171 chunk(s) 404/HTML |
-| `test-64k-xl` | 200 | 0/22 | 65536 | 0 | `d031aa66` | `-` | **FAIL** | 22 chunk(s) 404/HTML |
-| `test-64k-xxl` | 200 | 0/11 | 65536 | 0 | `d031aa66` | `-` | **FAIL** | 11 chunk(s) 404/HTML |
-| `test-8k-l` | 200 | 0/6 | 8192 | 0 | `ebda4f25` | `-` | **FAIL** | 6 chunk(s) 404/HTML |
-| `test-8k-m` | 200 | 0/11 | 8192 | 0 | `ebda4f25` | `-` | **FAIL** | 11 chunk(s) 404/HTML |
-| `test-8k-s` | 200 | 0/22 | 8192 | 0 | `ebda4f25` | `-` | **FAIL** | 22 chunk(s) 404/HTML |
-| `test-8k-xl` | 200 | 0/3 | 8192 | 0 | `ebda4f25` | `-` | **FAIL** | 3 chunk(s) 404/HTML |
-| `test-8k-xxl` | 200 | 0/2 | 8192 | 0 | `ebda4f25` | `-` | **FAIL** | 2 chunk(s) 404/HTML |
+| `test-32k-s` | 200 | 86/86 | 32768 | 32768 | `93f59e25` | `93f59e25` | **PASS** |  |
+| `test-32k-xl` | 200 | 11/11 | 32768 | 32768 | `93f59e25` | `93f59e25` | **PASS** |  |
+| `test-32k-xxl` | 200 | 6/6 | 32768 | 32768 | `93f59e25` | `93f59e25` | **PASS** |  |
+| `test-4k-l` | 200 | 3/3 | 4096 | 4096 | `8820f50b` | `8820f50b` | **PASS** |  |
+| `test-4k-m` | 200 | 6/6 | 4096 | 4096 | `8820f50b` | `8820f50b` | **PASS** |  |
+| `test-4k-s` | 200 | 11/11 | 4096 | 4096 | `8820f50b` | `8820f50b` | **PASS** |  |
+| `test-4k-xl` | 200 | 2/2 | 4096 | 4096 | `8820f50b` | `8820f50b` | **PASS** |  |
+| `test-4k-xxl` | 200 | 1/1 | 4096 | 4096 | `8820f50b` | `8820f50b` | **PASS** |  |
+| `test-64k-l` | 200 | 43/43 | 65536 | 65536 | `d031aa66` | `d031aa66` | **PASS** |  |
+| `test-64k-m` | 200 | 86/86 | 65536 | 65536 | `d031aa66` | `d031aa66` | **PASS** |  |
+| `test-64k-s` | 200 | 171/171 | 65536 | 65536 | `d031aa66` | `d031aa66` | **PASS** |  |
+| `test-64k-xl` | 200 | 22/22 | 65536 | 65536 | `d031aa66` | `d031aa66` | **PASS** |  |
+| `test-64k-xxl` | 200 | 11/11 | 65536 | 65536 | `d031aa66` | `d031aa66` | **PASS** |  |
+| `test-8k-l` | 200 | 6/6 | 8192 | 8192 | `ebda4f25` | `ebda4f25` | **PASS** |  |
+| `test-8k-m` | 200 | 11/11 | 8192 | 8192 | `ebda4f25` | `ebda4f25` | **PASS** |  |
+| `test-8k-s` | 200 | 22/22 | 8192 | 8192 | `ebda4f25` | `ebda4f25` | **PASS** |  |
+| `test-8k-xl` | 200 | 3/3 | 8192 | 8192 | `ebda4f25` | `ebda4f25` | **PASS** |  |
+| `test-8k-xxl` | 200 | 2/2 | 8192 | 8192 | `ebda4f25` | `ebda4f25` | **PASS** |  |
 
 ## Negative Fixtures
 

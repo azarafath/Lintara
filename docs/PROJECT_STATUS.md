@@ -14,5 +14,5 @@
 ## Live Transfer Test Server Integrated
 - **Base URL**: `https://lintara.azf.my.id` (health: `/health.txt` -> `LINTARA_OK`, **PASS**)
 - **Exported HAP**: `exports/Lintara_0.1.0_Phase1_5B2_LiveTransfer.hap` (`234,631` bytes, `0` CSS/JS warnings, `live=1 placeholder=0`)
-- **Remote Fixture Audit (`docs/REMOTE_FIXTURE_VALIDATION.md`)**: **PARTIAL / FAIL** — `health=PASS`, `probes=0/6`, `manifests=12/30` (all 30 manifest JSONs returned `200`), `chunks=215/661`, `neg=6/6`. Live server stopped alphabetically at `payloads/test-32k-s/0056.txt`; re-upload the full `exports/lintara-transfer-fixtures.zip` before running Stages B/D/E/F on watch.
-- **Next Step**: Re-deploy full ZIP on `https://lintara.azf.my.id`, re-run `py scripts/verify_remote.py`, then install `LiveTransfer.hap` on Watch Fit 4 Pro and execute Stages A–H in `docs/TRANSFER_PHYSICAL_TEST.md`.
+- **Remote Fixture Audit (`docs/REMOTE_FIXTURE_VALIDATION.md`)**: **100% PASS** — `health=PASS`, `probes=6/6`, `manifests=30/30`, `chunks=661/661`, `neg=6/6` (`elapsed: 77.4 s`).
+- **Next Step**: Install `exports/Lintara_0.1.0_Phase1_5B2_LiveTransfer.hap` on Watch Fit 4 Pro and execute Stages A–H in `docs/TRANSFER_PHYSICAL_TEST.md`.
